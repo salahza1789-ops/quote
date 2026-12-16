@@ -498,7 +498,10 @@ async function dbSet(key, value) {
 function cloneModel(m) { return JSON.parse(JSON.stringify(m)); }
 function hasContent(m, pics) {
     if (!m) return false;
-    if (['office', 'client', 'phone', 'project', 'notes'].some((k) => String(m[k] || '').trim())) return true;
+    const ownName = office ? String(office.name || '').trim() : '';
+    const officeText = String(m.office || '').trim();
+    if (officeText && officeText !== ownName) return true;
+    if (['client', 'phone', 'project', 'notes'].some((k) => String(m[k] || '').trim())) return true;
     if ((m.items || []).some((x) => String(x.desc || '').trim() || String(x.qty || '').trim() || String(x.price || '').trim())) return true;
     return (pics || []).some(Boolean);
 }
