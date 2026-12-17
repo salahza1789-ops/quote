@@ -203,6 +203,33 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .dash-grid{grid-template-columns:1fr}
 }
 
+/* ---------- قوالب العرض ---------- */
+.tpl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-block:12px}
+.tpl-card{display:grid;gap:6px;text-align:start;border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff;cursor:pointer;min-height:0}
+.tpl-card:hover{border-color:#c9d3e0}
+.tpl-card[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,162,74,.18);background:#fffdf6}
+.tpl-card b{font-size:14.5px}
+.tpl-card span{font-size:12.5px;color:var(--muted);font-weight:400;line-height:1.5}
+.tpl-thumb{height:62px;border-radius:9px;display:grid;place-items:center;font-size:11px;letter-spacing:.1em;color:#fff;font-weight:700}
+.tpl-thumb.tpl-luxury{background:linear-gradient(135deg,#0f1b2a,#213c5c);color:#e9d9a6;border:1px solid #c6a03e}
+.tpl-thumb.tpl-modern{background:linear-gradient(135deg,#16304f,#3f7fb5)}
+.tpl-thumb.tpl-architectural{background:#fff;color:#0e1f36;border:1px dashed #b9c6d6}
+.toggles{display:flex;gap:8px;flex-wrap:wrap;margin-block:6px 0}
+.toggle{min-height:42px;font-size:13.5px;border-radius:999px;padding:6px 14px;background:#fff;border:1px solid #d7e0ec;color:var(--muted)}
+.toggle[aria-pressed="true"]{background:#0e1f36;border-color:#0e1f36;color:#fff}
+@media(max-width:760px){.tpl-grid{grid-template-columns:1fr}.tpl-thumb{height:44px}}
+
+/* ---------- المعاينة ---------- */
+#previewModal{position:fixed;inset:0;z-index:90;background:rgba(9,18,30,.96);display:flex;flex-direction:column}
+.pv-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pv-title{display:grid;gap:0}
+.pv-title b{font-size:15px}
+.pv-title span{font-size:12px;color:var(--muted)}
+.pv-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pv-pages{flex:1;overflow:auto;padding:16px;display:grid;gap:14px;justify-items:center;align-content:start}
+.pv-pages img{width:min(860px,100%);height:auto;border-radius:6px;background:#fff;box-shadow:0 24px 50px -30px #000}
+.pv-note{color:#dbe5f1;font-size:14px;padding:20px}
+
 </style>
 <main>
 <div id="gate" hidden><div class="authcard"><div class="authbrand"><span class="mark">ع</span><div><strong>عروض</strong><span>برنامج عروض أسعار التشطيبات</span></div></div><h1>دخول المكتب</h1><p class="small">ادخل بحساب مكتبك. عروضك بتتحفظ على السيرفر وتفضل معاك على أي جهاز تدخل بيه.</p><section class="panel"><div class="grid" id="gateFields"><label class="field">الإيميل<input id="authEmail" type="email" dir="ltr" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"></label><label class="field">كلمة السر<input id="authPassword" type="password" dir="ltr" autocomplete="current-password"></label><label class="field" id="authNameWrap" hidden>اسم المكتب<input id="authName" autocomplete="organization"></label></div><div class="actions"><button type="button" class="primary" id="authGo">دخول</button><button type="button" id="authMode">عندي كود مكتب</button></div><div class="grid" id="claimFields" hidden><label class="field">كود المكتب<input id="claimCode" dir="ltr" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="XXXXX-XXXXX"></label><label class="field">إيميل المكتب<input id="claimEmail" type="email" dir="ltr" inputmode="email" autocomplete="email" spellcheck="false"></label><label class="field">كلمة سر جديدة<input id="claimPassword" type="password" dir="ltr" autocomplete="new-password"></label></div><div class="actions" id="claimActions" hidden><button type="button" class="primary" id="claimGo">افتح مكتبي</button></div><p class="status" id="authStatus" role="status"></p><p class="small" id="authHint" hidden></p></section></div></div>
@@ -258,7 +285,29 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </section>
 <section class="panel" id="photosPanel"><h2>صور قبل وبعد من أعمال سابقة</h2><div class="photos" id="photos"></div><p class="small">الصور دي بتظهر في ملف العميل مع الأسعار.</p></section>
 <section class="panel" id="discountPanel"><h2>الخصم والملاحظات</h2><div class="grid"><label class="field">نوع الخصم<select id="discountMode"><option value="none">بدون</option><option value="percent">نسبة مئوية</option><option value="amount">مبلغ بالجنيه</option></select></label><label class="field">قيمة الخصم<input id="discountValue" inputmode="decimal" disabled></label></div><label class="field">ملاحظات للعميل<textarea id="notes" rows="3"></textarea></label></section>
-<section class="panel" id="exportPanel"><h2>صدّر العرض</h2><p class="small">لو عدّلت العرض بعد ما حفظته، نزّل ملف جديد قبل ما تبعته. بيانات العرض بتتحفظ على جهازك، وبتترفع كمان على سيرفر المكتب في حسابك، فتلاقيها على أي موبايل تدخل بيه.</p><div class="actions"><button type="button" class="primary" id="pdf">نزّل ملف PDF</button><button type="button" id="png">نزّل العرض كصورة</button></div><p class="status" id="status" role="status"></p></section>
+<section class="panel" id="termsPanel">
+<h2>الشروط ومدة التنفيذ</h2>
+<p class="hint">الكلام ده بيظهر في آخر العرض اللي بيشوفه العميل. عدّله زي ما تحب.</p>
+<div class="grid">
+<label class="field">مدة التنفيذ<input id="duration" placeholder="٤٥ يوم من تاريخ التعاقد"></label>
+<label class="field">طريقة الدفع<input id="payment" placeholder="٣٠٪ مقدم، والباقي على مراحل"></label>
+<label class="field">صلاحية العرض<input id="validity" placeholder="١٥ يوم من تاريخ العرض"></label>
+<label class="field">رقم العرض (اختياري)<input id="quoteNo" placeholder="بيتولد تلقائي لو سبته فاضي"></label>
+</div>
+<label class="field">شروط وأحكام<textarea id="terms" rows="3"></textarea></label>
+</section>
+<section class="panel" id="exportPanel">
+<h2>شكل العرض والتصدير</h2>
+<p class="hint">اختار شكل العرض، وشوفه قبل ما تنزّله. كل مكتب بيظهر بشعاره ولونه وبياناته.</p>
+<div class="tpl-grid" id="tplGrid"></div>
+<div class="toggles" id="viewToggles">
+<button type="button" class="toggle" data-toggle="showPrices" aria-pressed="true">إظهار الأسعار</button>
+<button type="button" class="toggle" data-toggle="showQty" aria-pressed="true">إظهار الكميات</button>
+<button type="button" class="toggle" data-toggle="showPhotos" aria-pressed="true">إظهار الصور</button>
+</div>
+<div class="actions"><button type="button" class="primary" id="preview">معاينة العرض</button><button type="button" id="pdf">نزّل PDF</button><button type="button" id="png">نزّل صورة PNG</button></div>
+<p class="status" id="status" role="status"></p>
+</section>
       </section>
 
       <section class="pane" data-pane="quotes" hidden>
@@ -330,6 +379,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  </div>
 </div>
 </main>
+
+<div id="previewModal" hidden>
+  <div class="pv-bar">
+    <div class="pv-title"><b>معاينة العرض</b><span id="pvInfo"></span></div>
+    <div class="pv-actions"><button type="button" class="primary" id="pvPdf">نزّل PDF</button><button type="button" id="pvPng">نزّل صورة</button><button type="button" id="pvClose">إغلاق</button></div>
+  </div>
+  <div class="pv-pages" id="pvPages"></div>
+</div>
 <script src="supabase.js"></script>
 <script>
 const UNITS = ['متر مربع', 'متر طولي', 'عدد', 'بند'];
@@ -406,6 +463,14 @@ const EMPTY_DRAFT = {
     discountMode: 'none',
     discountValue: '',
     notes: '',
+    duration: '٤٥ يوم من تاريخ التعاقد',
+    payment: '٣٠٪ مقدم عند التعاقد، ٤٠٪ قبل بدء التشطيبات، ٣٠٪ عند التسليم',
+    validity: '١٥ يوم من تاريخ العرض',
+    terms: 'الأسعار سارية خلال مدة صلاحية العرض. أي زيادة في المساحات أو البنود تُحسب بسعر العرض. التنفيذ يبدأ بعد التعاقد وسداد المقدم.',
+    template: 'modern',
+    showPrices: true,
+    showQty: true,
+    showPhotos: true,
     example: false,
 };
 let counter = 0;
@@ -563,297 +628,655 @@ async function preparePhoto(file) {
 }
 
 
-const WIDTH = 794;
-const HEIGHT = 1123;
-const SCALE = 2;
-const M = 54;
-const RIGHT = WIDTH - M;
-const CENTER = WIDTH / 2;
-const INK = '#192c29';
-const MID = '#52625d';
-const TEAL = '#145a4c';
-const LINE = '#dce5df';
-const FILL = '#edf6f1';
-const SAND = '#f5f5ef';
-const font = (size, bold) => `${bold ? '700' : '400'} ${size}px "Noto Sans Arabic", Arial, sans-serif`;
-const moneyRun = (s) => '\u2066' + s + '\u2069';
+// ================= قوالب العرض النهائي =================
+const PAPER_W = 794, PAPER_H = 1123, PAPER_S = 2, PAD = 56, CW = PAPER_W - PAD * 2;
+const F_SANS = '"Cairo","Noto Sans Arabic",Arial,sans-serif';
+const F_SERIF = '"Amiri","Noto Naskh Arabic","Noto Sans Arabic",serif';
+const QUOTE_TEMPLATES = [
+    { key: 'luxury', name: 'Luxury', tag: 'فخم', desc: 'غلاف كحلي بلمسة ذهبية وورق كريمي' },
+    { key: 'modern', name: 'Modern', tag: 'عصري', desc: 'ألوان مكتبك ومساحات ناعمة' },
+    { key: 'architectural', name: 'Architectural', tag: 'هندسي', desc: 'إطار ومحاذاة هندسية وأرقام واضحة' },
+];
+function templateKey(value) {
+    const k = String(value || '').trim();
+    return QUOTE_TEMPLATES.some((t) => t.key === k) ? k : 'modern';
+}
 function image(src) {
     const im = new Image();
+    im.crossOrigin = 'anonymous';
     im.src = src;
     return im.decode().then(() => im);
 }
-async function drawQuote(d, photos, dateLabel, mode, brand) {
-    if (!d.items.length)
-        throw new Error('items');
-    const images = await Promise.all(photos.map(src => src ? image(src) : null));
-    let logo = null;
-    if (brand && brand.logo) {
-        try { logo = await image(brand.logo); } catch (e) { logo = null; }
-    }
-    const P = paletteFor(brand && brand.color);
-    const result = totals(d);
-    if (!Number.isSafeInteger(result.subtotal))
-        throw new Error('total');
+async function loadQuoteFonts() {
+    if (!document.fonts || !document.fonts.load) return;
+    const jobs = [document.fonts.load('700 34px Cairo'), document.fonts.load('400 19px Cairo'),
+        document.fonts.load('700 34px Amiri'), document.fonts.load('400 19px Amiri')];
+    try { await Promise.race([Promise.all(jobs), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { /* الخط البديل */ }
+}
+function styleFor(key, brand) {
+    const tpl = templateKey(key);
+    const base = hexToRgb(brand && brand.color) || [31, 58, 95];
+    const deep = mixRgb(base, [9, 15, 26], 0.58);
+    const gold = [198, 160, 62];
+    return {
+        tpl,
+        base: rgbCss(base),
+        deep: rgbCss(deep),
+        accentSoft: rgbCss(mixRgb(base, [255, 255, 255], 0.9)),
+        gold: rgbCss(gold),
+        goldSoft: rgbCss(mixRgb(gold, [255, 255, 255], 0.72)),
+        ink: '#111a24', mid: '#5c6a7a', faint: '#8a97a6',
+        line: tpl === 'architectural' ? '#cfd8e3' : '#e4e9f0',
+        paper: tpl === 'luxury' ? '#fbf8f0' : '#ffffff',
+        card: tpl === 'luxury' ? '#f4eddd' : '#f5f7fb',
+    };
+}
+function docOf(style) {
     const pages = [];
-    let canvas, ctx, y = 0;
-    const limit = mode === 'pdf' ? HEIGHT - 85 : 4700;
-    function text(s, x, at, size = 20, bold = false, color = INK, align = 'right', direction = align === 'left' ? 'ltr' : 'rtl') {
-        ctx.font = font(size, bold);
-        ctx.direction = direction;
-        ctx.textAlign = align;
-        ctx.fillStyle = color;
-        ctx.textBaseline = 'top';
-        ctx.fillText(s, x, at);
+    let canvas = null, ctx = null, y = 0, top = 130, bottom = PAPER_H - 88, onNewPage = null;
+    function font(size, bold, family) { return `${bold ? '700' : '400'} ${size}px ${family || F_SANS}`; }
+    function page() {
+        canvas = document.createElement('canvas');
+        canvas.width = PAPER_W * PAPER_S;
+        canvas.height = PAPER_H * PAPER_S;
+        const c = canvas.getContext('2d', { alpha: false });
+        if (!c) throw new Error('canvas');
+        ctx = c;
+        ctx.scale(PAPER_S, PAPER_S);
+        ctx.fillStyle = style.paper;
+        ctx.fillRect(0, 0, PAPER_W, PAPER_H);
+        ctx.textBaseline = 'alphabetic';
+        pages.push(canvas);
+        y = top;
+        return canvas;
     }
-    function rect(x, at, w, h, fill, radius = 0) {
-        ctx.fillStyle = fill;
-        ctx.beginPath();
-        ctx.roundRect(x, at, w, h, radius);
-        ctx.fill();
+    function text(s, x, at, opts) {
+        const o = opts || {};
+        ctx.font = font(o.size || 19, o.bold, o.family);
+        ctx.direction = o.dir || (o.align === 'left' ? 'ltr' : 'rtl');
+        ctx.textAlign = o.align || 'right';
+        ctx.fillStyle = o.color || style.ink;
+        ctx.fillText(String(s), x, at);
     }
-    function rule(at) { rect(M, at, WIDTH - M * 2, 1, LINE); }
-    function wrap(value, w, size = 20, bold = false) {
-        ctx.font = font(size, bold);
+    function wrap(value, w, size, bold, family) {
+        ctx.font = font(size || 19, bold, family);
         const lines = [];
-        for (const p of value.replace(/\r/g, '').split('\n')) {
+        for (const para of String(value == null ? '' : value).replace(/\r/g, '').split('\n')) {
             let line = '';
-            for (const word of p.split(/\s+/)) {
-                const next = line ? `${line} ${word}` : word;
-                if (ctx.measureText(next).width <= w) {
-                    line = next;
-                    continue;
-                }
-                if (line)
-                    lines.push(line);
+            for (const word of para.split(/\s+/)) {
+                if (!word) continue;
+                const next = line ? line + ' ' + word : word;
+                if (ctx.measureText(next).width <= w) { line = next; continue; }
+                if (line) lines.push(line);
                 line = '';
-                for (const char of word) {
-                    if (line && ctx.measureText(line + char).width > w) {
-                        lines.push(line);
-                        line = '';
-                    }
-                    line += char;
+                for (const ch of word) {
+                    if (line && ctx.measureText(line + ch).width > w) { lines.push(line); line = ''; }
+                    line += ch;
                 }
             }
             lines.push(line);
         }
         return lines;
     }
-    function newPage() {
-        canvas = document.createElement('canvas');
-        canvas.width = WIDTH * SCALE;
-        canvas.height = (mode === 'pdf' ? HEIGHT : 4780) * SCALE;
-        const c = canvas.getContext('2d', { alpha: false });
-        if (!c)
-            throw new Error('canvas');
-        ctx = c;
-        ctx.scale(SCALE, SCALE);
-        rect(0, 0, WIDTH, canvas.height / SCALE, '#ffffff');
-        rect(0, 0, WIDTH, 8, P.accent);
-        pages.push(canvas);
-        y = 44;
-        if (pages.length > 1) {
-            text('عرض سعر تشطيب · تابع', RIGHT, y, 22, true, P.ink);
-            y += 50;
-            rule(y);
-            y += 18;
-        }
+    function rect(x, at, w, h, fill, radius) {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        if (radius) ctx.roundRect(x, at, w, h, radius); else ctx.rect(x, at, w, h);
+        ctx.fill();
     }
-    function ensure(h) {
-        if (y + h <= limit)
-            return;
-        if (mode === 'png')
-            throw new Error('too long');
-        newPage();
+    function stroke(x, at, w, h, color, width) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width || 1;
+        ctx.beginPath();
+        ctx.rect(x, at, w, h);
+        ctx.stroke();
     }
-    function field(label, value, ltr = false) {
-        if (!value.trim())
-            return;
-        const lines = wrap(ltr ? moneyRun(value) : value, WIDTH - 2 * M - 145, 20, true);
-        lines.forEach((line, i) => {
-            ensure(34);
-            if (!i)
-                text(label, RIGHT, y, 18, false, MID);
-            text(line, RIGHT - 144, y - 2, 20, true);
-            y += 29;
-        });
-    }
-    newPage();
-    const headTop = y;
-    text('عرض سعر تشطيب', RIGHT, y, 21, true, P.ink);
-    y += 34;
-    const headWidth = WIDTH - 2 * M - (logo ? 132 : 0);
-    if (d.office.trim()) {
-        for (const line of wrap(d.office, headWidth, 34, true)) {
-            ensure(50);
-            text(line, RIGHT, y, 34, true);
-            y += 45;
-        }
-    }
-    if (d.example) {
-        text('مثال تجريبي، مش عرض سعر حقيقي', RIGHT, y, 16, true, MID);
-        y += 26;
-    }
-    const brandPhone = String((brand && brand.phone) || '').trim();
-    const brandEmail = String((brand && brand.email) || '').trim();
-    const brandAddress = String((brand && brand.address) || '').trim();
-    const contactLines = [];
-    if (brandAddress)
-        contactLines.push(brandAddress);
-    const contactNumbers = [brandPhone, brandEmail].filter(Boolean).map((v) => moneyRun(v));
-    if (contactNumbers.length)
-        contactLines.push(contactNumbers.join(' \u00b7 '));
-    for (const entry of contactLines) {
-        for (const line of wrap(entry, headWidth, 16)) {
-            ensure(26);
-            text(line, RIGHT, y, 16, false, MID);
-            y += 23;
-        }
-    }
-    ensure(28);
-    text(`التاريخ: ${dateLabel}`, RIGHT, y, 16, false, MID);
-    y += 26;
-    if (logo) {
-        const maxW = 118, maxH = 92;
-        const naturalW = logo.naturalWidth || 1, naturalH = logo.naturalHeight || 1;
-        const k = Math.min(maxW / naturalW, maxH / naturalH, 1);
-        const w = Math.max(1, naturalW * k), h = Math.max(1, naturalH * k);
-        ctx.drawImage(logo, M, headTop + 2, w, h);
-    }
-    y += 14;
-    rule(y);
-    y += 17;
-    field('العميل', d.client);
-    field('الموبايل', d.phone, true);
-    field('المشروع', d.project);
-    y += 10;
-    function itemHeading() {
-        rect(M, y, WIDTH - 2 * M, 43, P.wash, 7);
-        text('البند والتفاصيل', RIGHT - 14, y + 9, 17, true, P.ink);
-        text('إجمالي البند', M + 14, y + 9, 17, true, P.ink, 'left');
-        y += 51;
-    }
-    ensure(96);
-    itemHeading();
-    result.lines.forEach((line, index) => {
-        const desc = wrap(line.item.desc || 'بند', WIDTH - 2 * M - 208, 20, true);
-        for (const [i, value] of desc.entries()) {
-            if (y + 32 > limit) {
-                ensure(32);
-                itemHeading();
-            }
-            if (i === 0) {
-                text(num(index + 1), RIGHT - 14, y, 18, true, P.ink);
-                text(total(line.total), M + 14, y, 20, true, INK, 'left');
-            }
-            text(value, RIGHT - 58, y, 20, true);
-            y += 27;
-        }
-        if (y + 40 > limit) {
-            ensure(40);
-            itemHeading();
-        }
-        const calc = `${moneyRun(num(parseNum(line.item.qty)))} ${line.item.unit} × ${moneyRun(money(parseNum(line.item.price)))}`;
-        text(calc, RIGHT - 58, y, 17, false, MID);
-        y += 26;
-        rule(y);
-        y += 9;
-    });
-    y += 10;
-    const discount = result.discount > 0;
-    const box = discount ? 123 : 94;
-    ensure(box + 18);
-    rect(M, y, WIDTH - 2 * M, box, P.wash, 11);
-    const summary = (label, value, at, prominent = false) => {
-        text(label, RIGHT - 19, at, prominent ? 23 : 19, prominent, prominent ? INK : MID);
-        text(value, M + 19, at - (prominent ? 3 : 0), prominent ? 26 : 19, true, prominent ? P.ink : INK, 'left');
+    const api = {
+        style,
+        get pages() { return pages; },
+        get count() { return pages.length; },
+        get y() { return y; },
+        set y(v) { y = v; },
+        get ctx() { return ctx; },
+        get top() { return top; },
+        set top(v) { top = v; },
+        get bottom() { return bottom; },
+        set bottom(v) { bottom = v; },
+        set onNewPage(fn) { onNewPage = fn; },
+        page, text, wrap, rect, stroke, font,
+        rule(at, color, from, to) { rect(from == null ? PAD : from, at, to == null ? CW : to, 0.8, color || style.line, 0); },
+        use(target, fn) { const prev = ctx; ctx = target.getContext('2d'); try { fn(); } finally { ctx = prev; } },
+        ensure(h) {
+            if (y + h <= bottom) return false;
+            page();
+            if (onNewPage) onNewPage();
+            return true;
+        },
     };
-    summary('الإجمالي', total(result.subtotal), y + 14);
-    if (discount)
-        summary('الخصم', total(result.discount), y + 43);
-    rect(M + 18, y + box - 56, WIDTH - 2 * M - 36, 1, LINE);
-    summary('المطلوب', total(result.total), y + box - 47, true);
-    y += box + 18;
-    if (d.notes.trim()) {
-        ensure(70);
-        text('ملاحظات', RIGHT, y, 19, true, P.ink);
-        y += 34;
-        for (const line of wrap(d.notes, WIDTH - 2 * M, 19)) {
-            ensure(32);
-            text(line, RIGHT, y, 19, false, MID);
-            y += 29;
-        }
-        y += 17;
+    return api;
+}
+function clipRound(ctx, x, at, w, h, r, fn) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, at, w, h, r);
+    ctx.clip();
+    fn();
+    ctx.restore();
+}
+function drawCovered(ctx, im, x, at, w, h, radius) {
+    clipRound(ctx, x, at, w, h, radius || 0, () => {
+        const k = Math.max(w / (im.naturalWidth || 1), h / (im.naturalHeight || 1));
+        const iw = (im.naturalWidth || 1) * k, ih = (im.naturalHeight || 1) * k;
+        ctx.drawImage(im, x + (w - iw) / 2, at + (h - ih) / 2, iw, ih);
+    });
+}
+function drawLogo(ctx, logo, x, at, maxW, maxH) {
+    if (!logo) return { w: 0, h: 0 };
+    const nw = logo.naturalWidth || 1, nh = logo.naturalHeight || 1;
+    const k = Math.min(maxW / nw, maxH / nh, 1);
+    const w = Math.max(1, nw * k), h = Math.max(1, nh * k);
+    ctx.drawImage(logo, x, at, w, h);
+    return { w, h };
+}
+
+// ---------- الغلاف ----------
+function coverLuxury(doc, ctx, info) {
+    const S = doc.style, cx = PAPER_W / 2;
+    doc.rect(0, 0, PAPER_W, PAPER_H, S.deep);
+    doc.rect(0, 0, PAPER_W, 6, S.gold);
+    doc.stroke(30, 30, PAPER_W - 60, PAPER_H - 60, 'rgba(198,160,62,.42)', 1);
+    doc.stroke(38, 38, PAPER_W - 76, PAPER_H - 76, 'rgba(198,160,62,.16)', 1);
+    let y = 112;
+    if (info.logo) {
+        const box = drawLogo(ctx, info.logo, cx - 70, y, 140, 92);
+        y += Math.max(box.h, 30) + 32;
     }
-    const scenes = images.map((im, i) => im ? { im, label: i < 2 ? 'قبل الشغل' : 'بعد الشغل' } : null).filter(x => x !== null);
-    if (scenes.length) {
-        const W = (WIDTH - 2 * M - 16) / 2;
-        const tallRatio = Math.max(...scenes.map((scene) => (scene.im.naturalHeight || 1) / (scene.im.naturalWidth || 1)));
-        const H = tallRatio > 1.15 ? 300 : 188;
-        for (let i = 0; i < scenes.length; i += 2) {
-            ensure(H + 80);
-            if (i === 0) {
-                text('صور لأعمال سابقة', RIGHT, y, 21, true, P.ink);
-                y += 37;
-            }
-            scenes.slice(i, i + 2).forEach(({ im, label }, j) => {
-                const x = j ? M : CENTER + 8;
-                text(label, x + W, y, 17, true, MID);
-                rect(x, y + 32, W, H, SAND, 8);
-                ctx.save();
-                ctx.beginPath();
-                ctx.roundRect(x, y + 32, W, H, 8);
-                ctx.clip();
-                const k = Math.max(W / im.naturalWidth, H / im.naturalHeight);
-                const w = im.naturalWidth * k, h = im.naturalHeight * k;
-                ctx.drawImage(im, x + (W - w) / 2, y + 32 + (H - h) / 2, w, h);
-                ctx.restore();
-            });
-            y += H + 41;
-        }
-        if (d.example) {
-            ensure(36);
-            text('الصور في المثال توضيحية.', RIGHT, y, 15, false, MID);
-            y += 29;
+    for (const line of doc.wrap(info.office, 560, 28, true, F_SERIF)) {
+        doc.text(line, cx, y, { size: 28, bold: true, color: '#ffffff', align: 'center', family: F_SERIF });
+        y += 38;
+    }
+    if (info.contact) doc.text(info.contact, cx, y + 4, { size: 14, color: 'rgba(255,255,255,.7)', align: 'center', dir: 'ltr' });
+    doc.rect(cx - 46, 322, 92, 1, 'rgba(198,160,62,.65)', 0);
+    doc.text('عرض سعر', cx, 404, { size: 60, bold: true, color: '#ffffff', align: 'center', family: F_SERIF });
+    doc.text('QUOTATION', cx, 440, { size: 13, color: S.gold, align: 'center', dir: 'ltr' });
+    doc.rect(cx - 46, 468, 92, 1, 'rgba(198,160,62,.65)', 0);
+    let cy = 528;
+    if (info.client) {
+        doc.text('مقدم إلى', cx, cy, { size: 13, color: 'rgba(255,255,255,.55)', align: 'center' });
+        cy += 34;
+        for (const line of doc.wrap(info.client, 520, 25, true, F_SERIF)) {
+            doc.text(line, cx, cy, { size: 25, bold: true, color: S.goldSoft, align: 'center', family: F_SERIF });
+            cy += 34;
         }
     }
-    const signer = String((brand && brand.signature) || '').trim();
-    const signerTitle = String((brand && brand.title) || '').trim();
-    if (signer || signerTitle) {
-        ensure(112);
-        y += 16;
-        text('التوقيع', RIGHT, y, 19, true, P.ink);
-        y += 34;
-        rect(RIGHT - 210, y, 210, 1, MID);
-        y += 9;
-        if (signer) {
-            text(signer, RIGHT, y, 18, true);
-            y += 26;
+    if (info.project) {
+        cy += 4;
+        for (const line of doc.wrap(info.project, 520, 17)) {
+            doc.text(line, cx, cy, { size: 17, color: 'rgba(255,255,255,.8)', align: 'center' });
+            cy += 26;
         }
-        if (signerTitle) {
-            text(signerTitle, RIGHT, y, 16, false, MID);
+    }
+    const rows = info.rows.filter((r) => r.value);
+    const boxTop = PAPER_H - 246;
+    doc.rect(PAD + 14, boxTop, CW - 28, 1, 'rgba(198,160,62,.32)', 0);
+    let by = boxTop + 32;
+    rows.forEach((row, i) => {
+        const rightSide = i % 2 === 0;
+        const x = rightSide ? PAPER_W - PAD - 20 : PAPER_W / 2 - 4;
+        doc.text(row.label, x, by, { size: 12, color: 'rgba(255,255,255,.55)' });
+        doc.text(row.value, x, by + 24, { size: 17, bold: true, color: '#ffffff' });
+        if (!rightSide) by += 58;
+    });
+    doc.text(info.footer, PAPER_W - PAD - 20, PAPER_H - 62, { size: 12, color: 'rgba(255,255,255,.45)' });
+}
+function coverModern(doc, ctx, info) {
+    const S = doc.style, bandH = 852;
+    doc.rect(0, 0, PAPER_W, bandH, S.deep);
+    ctx.save();
+    ctx.globalAlpha = 0.13;
+    ctx.fillStyle = S.gold;
+    ctx.beginPath(); ctx.arc(PAPER_W - 30, 60, 180, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.08;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(60, bandH - 10, 140, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    let y = 92;
+    if (info.logo) {
+        doc.rect(PAD, y - 6, 112, 112, 'rgba(255,255,255,.97)', 26);
+        drawLogo(ctx, info.logo, PAD + 14, y + 8, 84, 84);
+        doc.text(info.office, PAPER_W - PAD, y + 34, { size: 25, bold: true, color: '#ffffff' });
+        if (info.contact) doc.text(info.contact, PAPER_W - PAD, y + 64, { size: 13, color: 'rgba(255,255,255,.72)', dir: 'ltr' });
+    } else {
+        doc.text(info.office, PAPER_W - PAD, y + 28, { size: 29, bold: true, color: '#ffffff' });
+        if (info.contact) doc.text(info.contact, PAPER_W - PAD, y + 60, { size: 13, color: 'rgba(255,255,255,.72)', dir: 'ltr' });
+    }
+    y = 396;
+    doc.text('عرض سعر', PAPER_W - PAD, y, { size: 54, bold: true, color: '#ffffff' });
+    doc.rect(PAPER_W - PAD - 74, y + 20, 74, 5, S.gold, 3);
+    y += 66;
+    if (info.client) {
+        doc.text('مقدم إلى', PAPER_W - PAD, y, { size: 13, color: 'rgba(255,255,255,.58)' });
+        y += 32;
+        for (const line of doc.wrap(info.client, 540, 23, true)) {
+            doc.text(line, PAPER_W - PAD, y + 14, { size: 23, bold: true, color: '#ffffff' });
+            y += 32;
+        }
+    }
+    if (info.project) {
+        y += 4;
+        for (const line of doc.wrap(info.project, 560, 16)) {
+            doc.text(line, PAPER_W - PAD, y + 16, { size: 16, color: 'rgba(255,255,255,.78)' });
             y += 24;
         }
     }
-    if (mode === 'png') {
-        const cropped = document.createElement('canvas');
-        cropped.width = WIDTH * SCALE;
-        cropped.height = Math.ceil(y + 32) * SCALE;
-        const c = cropped.getContext('2d');
-        if (!c)
-            throw new Error('canvas');
-        c.drawImage(pages[0], 0, 0);
-        return [cropped];
-    }
-    pages.forEach((page, i) => {
-        ctx = page.getContext('2d');
-        rule(HEIGHT - 60);
-        text(`صفحة ${i + 1} من ${pages.length}`, RIGHT, HEIGHT - 46, 15, false, MID);
-        const mark = String((brand && brand.phone) || '').trim();
-        if (mark)
-            text(mark, M, HEIGHT - 46, 15, false, MID, 'left');
+    const rows = info.rows.filter((r) => r.value);
+    const cardY = bandH - 104;
+    const gap = 12;
+    const cardW = (CW - gap * (rows.length - 1)) / Math.max(1, rows.length);
+    rows.forEach((row, i) => {
+        const x = PAPER_W - PAD - cardW - i * (cardW + gap);
+        doc.rect(x, cardY, cardW, 76, 'rgba(255,255,255,.1)', 16);
+        doc.text(row.label, x + cardW - 14, cardY + 24, { size: 11.5, color: 'rgba(255,255,255,.62)' });
+        doc.text(row.value, x + cardW - 14, cardY + 56, { size: 16, bold: true, color: '#ffffff' });
     });
-    return pages;
+    doc.rect(PAD, PAPER_H - 128, CW, 0.8, S.line, 0);
+    doc.text('للتواصل', PAPER_W - PAD, PAPER_H - 98, { size: 11.5, color: S.faint });
+    doc.text(info.footer, PAPER_W - PAD, PAPER_H - 70, { size: 13, bold: true, color: S.deep });
 }
+function coverArchitectural(doc, ctx, info) {
+    const S = doc.style;
+    doc.stroke(24, 24, PAPER_W - 48, PAPER_H - 48, S.deep, 1.2);
+    doc.stroke(32, 32, PAPER_W - 64, PAPER_H - 64, '#dfe6ee', 0.8);
+    const t = 14;
+    [[24, 24], [PAPER_W - 24 - t, 24], [24, PAPER_H - 24 - t], [PAPER_W - 24 - t, PAPER_H - 24 - t]].forEach(([x, yy]) => {
+        doc.rect(x, yy, t, 1.4, S.deep);
+        doc.rect(x, yy, 1.4, t, S.deep);
+    });
+    doc.rect(0, 0, PAPER_W, 92, S.deep);
+    if (info.logo) drawLogo(ctx, info.logo, PAD, 24, 96, 44);
+    doc.text(info.office, PAPER_W - PAD, 46, { size: 21, bold: true, color: '#ffffff' });
+    if (info.contact) doc.text(info.contact, PAPER_W - PAD, 72, { size: 12, color: 'rgba(255,255,255,.7)', dir: 'ltr' });
+    doc.text('QUOTATION', PAD + 4, 44, { size: 12.5, color: 'rgba(255,255,255,.6)', align: 'left', dir: 'ltr' });
+    doc.text('عرض سعر', PAD + 4, 70, { size: 15, bold: true, color: '#ffffff', align: 'left' });
+    let y = 196;
+    doc.text('عرض سعر أعمال تشطيبات', PAPER_W - PAD, y, { size: 38, bold: true, color: S.ink });
+    doc.rect(PAPER_W - PAD - 130, y + 22, 130, 3, S.gold, 2);
+    y += 66;
+    const rows = info.rows.filter((r) => r.value);
+    rows.forEach((row, i) => {
+        doc.rect(PAD, y, CW, 52, i % 2 ? '#ffffff' : S.card, 0);
+        doc.rect(PAD, y, CW, 0.8, S.line, 0);
+        doc.text(row.label, PAPER_W - PAD - 16, y + 33, { size: 13.5, color: S.mid });
+        doc.text(row.value, PAPER_W - PAD - 190, y + 33, { size: 15.5, bold: true, color: S.ink });
+        y += 52;
+    });
+    doc.rect(PAD, y, CW, 0.8, S.line, 0);
+    y += 58;
+    if (info.client || info.project) {
+        doc.text('بيانات المشروع', PAPER_W - PAD, y, { size: 14, bold: true, color: S.deep });
+        doc.rect(PAPER_W - PAD - 86, y + 10, 86, 2, S.gold, 1);
+        y += 44;
+        if (info.client) {
+            for (const line of doc.wrap(info.client, CW - 20, 21, true)) {
+                doc.text(line, PAPER_W - PAD, y, { size: 21, bold: true, color: S.ink });
+                y += 30;
+            }
+        }
+        if (info.project) {
+            y += 6;
+            for (const line of doc.wrap(info.project, CW - 20, 15.5)) {
+                doc.text(line, PAPER_W - PAD, y, { size: 15.5, color: S.mid });
+                y += 24;
+            }
+        }
+    }
+    if (info.total) {
+        const boxY = PAPER_H - 246;
+        doc.rect(PAD, boxY, CW, 72, S.deep, 0);
+        doc.text('إجمالي العرض', PAPER_W - PAD - 18, boxY + 30, { size: 13, color: 'rgba(255,255,255,.7)' });
+        doc.text(info.total, PAPER_W - PAD - 18, boxY + 58, { size: 23, bold: true, color: '#ffffff' });
+    }
+    doc.text(info.footer, PAPER_W - PAD, PAPER_H - 50, { size: 12, color: S.faint });
+    doc.text('صفحة الغلاف', PAD + 4, PAPER_H - 50, { size: 11.5, color: S.faint, align: 'left' });
+}
+
+// ---------- صفحات المحتوى ----------
+function bodyChrome(doc, info) {
+    const S = doc.style;
+    if (S.tpl === 'architectural') {
+        doc.stroke(24, 24, PAPER_W - 48, PAPER_H - 48, '#e2e8f0', 1);
+        doc.rect(0, 0, PAPER_W, 2.5, S.deep);
+        doc.text(info.office, PAPER_W - PAD, 58, { size: 15, bold: true, color: S.deep });
+        doc.text('عرض سعر' + (info.number ? ' · ' + info.number : ''), PAD + 4, 58, { size: 12.5, color: S.mid, align: 'left' });
+        doc.rect(PAD, 74, CW, 0.8, S.line, 0);
+        doc.y = 104;
+    } else if (S.tpl === 'luxury') {
+        doc.rect(0, 0, PAPER_W, 4, S.gold);
+        if (info.logo) drawLogo(doc.ctx, info.logo, PAD, 30, 74, 38);
+        doc.text(info.office, PAPER_W - PAD, 56, { size: 17, bold: true, color: S.deep, family: F_SERIF });
+        doc.text('عرض سعر' + (info.number ? ' · ' + info.number : ''), PAPER_W - PAD, 78, { size: 12, color: S.mid });
+        doc.rect(PAD, 96, CW, 0.8, S.goldSoft, 0);
+        doc.y = 126;
+    } else {
+        doc.rect(0, 0, PAPER_W, 5, S.deep);
+        if (info.logo) drawLogo(doc.ctx, info.logo, PAD, 28, 76, 38);
+        doc.text(info.office, PAPER_W - PAD, 54, { size: 17, bold: true, color: S.deep });
+        doc.text('عرض سعر' + (info.number ? ' · ' + info.number : ''), PAPER_W - PAD, 76, { size: 12, color: S.mid });
+        doc.rect(PAD, 92, CW, 0.8, S.line, 0);
+        doc.y = 122;
+    }
+}
+function bodyFooter(doc, info, pageNo, totalPages) {
+    const S = doc.style, at = PAPER_H - 50;
+    doc.rect(PAD, at - 22, CW, 0.8, S.tpl === 'luxury' ? S.goldSoft : S.line, 0);
+    doc.text(`صفحة ${pageNo} من ${totalPages}`, PAD + 4, at, { size: 11.5, color: S.faint, align: 'left' });
+    doc.text(info.contact || info.office, PAPER_W - PAD, at, { size: 11.5, color: S.faint });
+}
+function sectionTitle(doc, label, latin) {
+    const S = doc.style;
+    doc.ensure(70);
+    if (S.tpl === 'architectural') {
+        doc.rect(PAD, doc.y, 4, 24, S.deep, 0);
+        doc.text(label, PAPER_W - PAD - 14, doc.y + 18, { size: 17.5, bold: true, color: S.deep });
+        if (latin) doc.text(latin, PAD + 4, doc.y + 18, { size: 10.5, color: S.faint, align: 'left', dir: 'ltr' });
+        doc.y += 30;
+        doc.rect(PAD, doc.y, CW, 0.8, S.line, 0);
+        doc.y += 22;
+    } else if (S.tpl === 'luxury') {
+        doc.text(label, PAPER_W - PAD, doc.y + 16, { size: 19, bold: true, color: S.deep, family: F_SERIF });
+        doc.y += 24;
+        doc.rect(PAPER_W - PAD - 56, doc.y, 56, 1.4, S.gold, 0);
+        doc.y += 20;
+    } else {
+        doc.text(label, PAPER_W - PAD, doc.y + 16, { size: 18, bold: true, color: S.deep });
+        doc.rect(PAPER_W - PAD - 44, doc.y + 22, 44, 4, S.base, 2);
+        doc.y += 40;
+    }
+}
+function infoGrid(doc, rows) {
+    const S = doc.style;
+    const items = rows.filter((r) => String(r.value || '').trim());
+    if (!items.length) return;
+    const colW = (CW - 18) / 2;
+    items.forEach((row, i) => {
+        const col = i % 2;
+        if (col === 0) doc.ensure(58);
+        const x = PAPER_W - PAD - col * (colW + 18);
+        const at = doc.y;
+        doc.text(row.label, x, at + 12, { size: 11.5, color: S.faint });
+        const lines = doc.wrap(row.value, colW, 15.5, true);
+        doc.text(lines[0], x, at + 34, { size: 15.5, bold: true, color: S.ink, dir: row.ltr ? 'ltr' : 'rtl' });
+        if (col === 1 || i === items.length - 1) doc.y += 56;
+    });
+    doc.y += 6;
+}
+function itemsTable(doc, info) {
+    const S = doc.style;
+    const showPrices = info.showPrices, showQty = info.showQty;
+    const cols = [];
+    if (showPrices) {
+        cols.push({ key: 'desc', w: 296, align: 'right' });
+        if (showQty) { cols.push({ key: 'qty', w: 60, align: 'center' }); cols.push({ key: 'unit', w: 56, align: 'center' }); }
+        cols.push({ key: 'price', w: 104, align: 'left' });
+        cols.push({ key: 'total', w: 116, align: 'left' });
+    } else {
+        cols.push({ key: 'desc', w: 420, align: 'right' });
+        if (showQty) { cols.push({ key: 'qty', w: 60, align: 'center' }); cols.push({ key: 'unit', w: 56, align: 'center' }); }
+        cols.push({ key: 'total', w: 60, align: 'left' });
+    }
+    const used = cols.reduce((a, c) => a + c.w, 0);
+    cols[0].w += CW - used;
+    const heads = { desc: 'البند والتفاصيل', qty: 'الكمية', unit: 'الوحدة', price: 'سعر الوحدة', total: showPrices ? 'الإجمالي' : '' };
+    let right = PAPER_W - PAD;
+    cols.forEach((c) => { c.right = right; c.left = right - c.w; right = c.left; });
+    function anchor(c, align) {
+        if (align === 'left') return c.left + 10;
+        if (align === 'center') return (c.left + c.right) / 2;
+        return c.right - 10;
+    }
+    function headRow() {
+        const h = 40;
+        const fill = S.tpl === 'architectural' ? S.deep : (S.tpl === 'luxury' ? S.card : S.accentSoft);
+        doc.rect(PAD, doc.y, CW, h, fill, S.tpl === 'modern' ? 10 : 0);
+        if (S.tpl === 'luxury') doc.rect(PAD, doc.y + h - 1, CW, 1, S.gold, 0);
+        cols.forEach((c) => {
+            if (!heads[c.key]) return;
+            doc.text(heads[c.key], anchor(c, c.align), doc.y + 26, {
+                size: 12, bold: true, align: c.align,
+                color: S.tpl === 'architectural' ? '#ffffff' : S.deep,
+            });
+        });
+        doc.y += h + 6;
+    }
+    sectionTitle(doc, 'بنود الأعمال', 'SCOPE OF WORKS');
+    headRow();
+    info.lines.forEach((line, index) => {
+        const descLines = doc.wrap(line.item.desc || 'بند', cols[0].w - 34, 15, true);
+        const rowH = Math.max(42, descLines.length * 21 + 20);
+        if (doc.ensure(rowH + 6)) headRow();
+        const at = doc.y;
+        if (S.tpl === 'modern' && index % 2 === 1) doc.rect(PAD, at - 4, CW, rowH, '#f8fafd', 8);
+        if (S.tpl === 'architectural') doc.rect(PAD, at - 4, CW, rowH, index % 2 ? '#f7f9fc' : '#ffffff', 0);
+        cols.forEach((c) => {
+            if (c.key === 'desc') {
+                descLines.forEach((ln, j) => doc.text(ln, anchor(c, 'right'), at + 17 + j * 21, { size: 15, bold: j === 0, color: S.ink }));
+            } else if (c.key === 'qty') {
+                doc.text(num(parseNum(line.item.qty)), anchor(c, 'center'), at + 21, { size: 14.5, color: S.ink, align: 'center', dir: 'ltr' });
+            } else if (c.key === 'unit') {
+                doc.text(line.item.unit, anchor(c, 'center'), at + 21, { size: 12.5, color: S.mid, align: 'center' });
+            } else if (c.key === 'price' && showPrices) {
+                doc.text(money(parseNum(line.item.price)), anchor(c, 'left'), at + 21, { size: 14, color: S.ink, align: 'left', dir: 'ltr' });
+            } else if (c.key === 'total' && showPrices) {
+                doc.text(total(line.total), anchor(c, 'left'), at + 21, { size: 15, bold: true, color: S.deep, align: 'left', dir: 'ltr' });
+            }
+        });
+        doc.y = at + rowH;
+        doc.rect(PAD, doc.y - 6, CW, 0.8, S.tpl === 'luxury' ? S.goldSoft : S.line, 0);
+    });
+    doc.y += 14;
+}
+function totalsBlock(doc, info) {
+    const S = doc.style, r = info.result;
+    if (!info.showPrices) return;
+    const rows = [['إجمالي البنود', total(r.subtotal), false]];
+    if (r.discount > 0) rows.push([info.discountLabel, '- ' + total(r.discount), false]);
+    rows.push(['المطلوب من العميل', total(r.total), true]);
+    const heights = rows.map((row) => (row[2] ? 48 : 34));
+    const boxH = 14 + heights.reduce((a, b) => a + b, 0) + 14;
+    doc.ensure(boxH + 26);
+    const top = doc.y, boxX = PAPER_W - PAD - 330;
+    if (S.tpl === 'luxury') {
+        doc.rect(boxX, top, 330, boxH, S.card, 4);
+        doc.rect(boxX, top, 330, 3, S.gold, 0);
+    } else if (S.tpl === 'architectural') {
+        doc.stroke(boxX, top, 330, boxH, S.deep, 1);
+    } else {
+        doc.rect(boxX, top, 330, boxH, S.accentSoft, 14);
+    }
+    let at = top + 14;
+    rows.forEach((row, i) => {
+        const prominent = row[2];
+        if (prominent) doc.rect(boxX + 16, at + 1, 298, 0.8, S.tpl === 'luxury' ? S.gold : S.line, 0);
+        doc.text(row[0], boxX + 314, at + (prominent ? 35 : 24), { size: prominent ? 14.5 : 13, bold: prominent, color: prominent ? S.ink : S.mid });
+        doc.text(row[1], boxX + 16, at + (prominent ? 36 : 24), { size: prominent ? 19 : 14, bold: true, color: S.deep, align: 'left', dir: 'ltr' });
+        at += heights[i];
+    });
+    doc.y = top + boxH + 22;
+}
+function termsBlock(doc, info) {
+    const S = doc.style;
+    const rows = info.terms.filter((t) => String(t.value || '').trim());
+    if (!rows.length) return;
+    const prepared = rows.map((row) => ({ label: row.label, lines: doc.wrap(row.value, CW - 150, 14) }));
+    const need = 46 + prepared.reduce((sum, p) => sum + Math.max(1, p.lines.length) * 21 + 10, 0) + 18;
+    if (doc.ensure(need)) { /* صفحة جديدة للكتلة كلها */ }
+    sectionTitle(doc, 'الشروط ومدة التنفيذ', 'TERMS');
+    prepared.forEach((row) => {
+        const at = doc.y;
+        doc.text(row.label, PAPER_W - PAD, at + 13, { size: 12.5, bold: true, color: S.deep });
+        row.lines.forEach((ln, i) => doc.text(ln, PAPER_W - PAD - 138, at + 13 + i * 21, { size: 14, color: S.mid }));
+        doc.y = at + Math.max(1, row.lines.length) * 21 + 10;
+    });
+    doc.y += 8;
+}
+function photosBlock(doc, info) {
+    const S = doc.style;
+    const scenes = info.scenes;
+    if (!scenes.length) return;
+    sectionTitle(doc, 'صور من أعمال سابقة', 'PROJECT PHOTOS');
+    const gap = 14, w = (CW - gap) / 2, h = Math.round(w * 0.66);
+    for (let i = 0; i < scenes.length; i += 2) {
+        if (doc.ensure(h + 40)) sectionTitle(doc, 'صور من أعمال سابقة (تابع)', 'PROJECT PHOTOS');
+        const at = doc.y;
+        scenes.slice(i, i + 2).forEach((scene, j) => {
+            const x = PAPER_W - PAD - w - j * (w + gap);
+            doc.rect(x, at, w, h, S.card, 10);
+            drawCovered(doc.ctx, scene.im, x, at, w, h, 10);
+            doc.text(scene.label, x + w - 8, at + h + 17, { size: 11, color: S.faint });
+        });
+        doc.y = at + h + 32;
+    }
+    doc.y += 4;
+}
+function signatureBlock(doc, info) {
+    const S = doc.style;
+    const signer = String(info.brand.signature || '').trim();
+    const title = String(info.brand.title || '').trim();
+    if (!signer && !title) return;
+    doc.ensure(118);
+    doc.y += 8;
+    const boxW = 250, x = PAPER_W - PAD - boxW;
+    if (S.tpl === 'luxury') {
+        doc.rect(x, doc.y, boxW, 96, S.card, 4);
+        doc.rect(x, doc.y, boxW, 2, S.gold, 0);
+    } else if (S.tpl === 'architectural') {
+        doc.stroke(x, doc.y, boxW, 96, S.deep, 1);
+    } else {
+        doc.rect(x, doc.y, boxW, 96, S.accentSoft, 12);
+    }
+    doc.text('التوقيع والختم', x + boxW - 14, doc.y + 24, { size: 11.5, color: S.faint });
+    if (signer) doc.text(signer, x + boxW - 14, doc.y + 56, { size: 16.5, bold: true, color: S.deep });
+    if (title) doc.text(title, x + boxW - 14, doc.y + 78, { size: 11.5, color: S.mid });
+    doc.y += 106;
+}
+function closingBlock(doc, info) {
+    const S = doc.style;
+    if (doc.bottom - doc.y > 270) doc.y = doc.bottom - 232;
+    doc.ensure(230);
+    const y0 = doc.y;
+    doc.text('شكراً لثقتكم', PAPER_W - PAD, y0 + 22, {
+        size: S.tpl === 'luxury' ? 24 : 21, bold: true, color: S.deep,
+        family: S.tpl === 'luxury' ? F_SERIF : F_SANS,
+    });
+    doc.text('يسعدنا التعاون معكم، وأي استفسار على الأرقام اللي فوق.', PAPER_W - PAD, y0 + 48, { size: 12.5, color: S.mid });
+    doc.rect(PAPER_W - PAD - 220, y0 + 62, 220, 1, S.tpl === 'luxury' ? S.gold : S.line, 0);
+    doc.y = y0 + 84;
+    signatureBlock(doc, info);
+}
+function exampleNote(doc, info) {
+    if (!info.example) return;
+    doc.ensure(40);
+    doc.text('نسخة تجريبية: البيانات والصور للتوضيح فقط.', PAPER_W - PAD, doc.y + 14, { size: 11.5, color: '#a05a00' });
+    doc.y += 24;
+}
+function normalizeView(d) {
+    return {
+        template: templateKey(d && d.template),
+        showPrices: !(d && d.showPrices === false),
+        showQty: !(d && d.showQty === false),
+        showPhotos: !(d && d.showPhotos === false),
+    };
+}
+async function drawQuote(d, photos, dateLabel, mode, brand) {
+    const view = normalizeView(d);
+    if (!d.items.length) throw new Error('items');
+    await loadQuoteFonts();
+    const images = await Promise.all((photos || []).map((src) => (src ? image(src).catch(() => null) : null)));
+    let logo = null;
+    if (brand && brand.logo) { try { logo = await image(brand.logo); } catch (e) { logo = null; } }
+    const style = styleFor(view.template, brand);
+    const result = totals(d);
+    if (!Number.isSafeInteger(result.subtotal)) throw new Error('total');
+    const scenes = images.map((im, i) => (im ? { im, label: i < 2 ? 'قبل الشغل' : 'بعد الشغل' } : null)).filter(Boolean);
+    const contact = [String((brand && brand.phone) || '').trim(), String((brand && brand.email) || '').trim()].filter(Boolean).join('  ·  ');
+    const info = {
+        style, brand: brand || {},
+        office: String(d.office || '').trim() || String((brand && brand.name) || '').trim() || 'مكتب تشطيبات',
+        client: String(d.client || '').trim(),
+        project: String(d.project || '').trim(),
+        phone: String(d.phone || '').trim(),
+        dateLabel,
+        number: String(d.quoteNo || '').trim(),
+        contact,
+        result,
+        lines: result.lines,
+        showPrices: view.showPrices,
+        showQty: view.showQty,
+        scenes: view.showPhotos ? scenes : [],
+        example: !!d.example,
+        discountLabel: d.discountMode === 'percent' ? `الخصم (${num(parseNum(d.discountValue))}%)` : 'الخصم',
+        terms: [
+            { label: 'مدة التنفيذ', value: d.duration },
+            { label: 'طريقة الدفع', value: d.payment },
+            { label: 'صلاحية العرض', value: d.validity },
+            { label: 'شروط وأحكام', value: d.terms },
+        ],
+        total: view.showPrices ? total(result.total) : '',
+        rows: [
+            { label: 'رقم العرض', value: String(d.quoteNo || '').trim() || '—' },
+            { label: 'التاريخ', value: dateLabel },
+            { label: 'صلاحية العرض', value: String(d.validity || '').trim() },
+            { label: 'قيمة العرض', value: view.showPrices ? total(result.total) : '' },
+        ],
+        footer: [String((brand && brand.name) || d.office || '').trim(), String((brand && brand.phone) || '').trim(), String((brand && brand.address) || '').trim()].filter(Boolean).join('  ·  '),
+        logo,
+    };
+    const doc = docOf(style);
+    doc.top = 130;
+    doc.bottom = PAPER_H - 84;
+    doc.page();
+    if (style.tpl === 'luxury') coverLuxury(doc, doc.ctx, info);
+    else if (style.tpl === 'architectural') coverArchitectural(doc, doc.ctx, info);
+    else coverModern(doc, doc.ctx, info);
+    doc.page();
+    doc.onNewPage = () => bodyChrome(doc, info);
+    bodyChrome(doc, info);
+    if (info.client || info.project || info.phone) {
+        sectionTitle(doc, 'بيانات العميل والمشروع', 'CLIENT & PROJECT');
+        infoGrid(doc, [
+            { label: 'اسم العميل', value: info.client },
+            { label: 'رقم الموبايل', value: info.phone, ltr: true },
+            { label: 'المشروع أو العنوان', value: info.project },
+            { label: 'التاريخ', value: dateLabel },
+        ]);
+    }
+    itemsTable(doc, info);
+    totalsBlock(doc, info);
+    termsBlock(doc, info);
+    photosBlock(doc, info);
+    closingBlock(doc, info);
+    exampleNote(doc, info);
+    const totalPages = doc.count;
+    doc.pages.forEach((page, i) => {
+        if (i === 0) return;
+        doc.use(page, () => bodyFooter(doc, info, i, totalPages));
+    });
+    return doc.pages;
+}
+async function stitchPages(pages) {
+    const gap = 18;
+    const out = document.createElement('canvas');
+    out.width = pages[0].width;
+    out.height = pages.reduce((sum, p) => sum + p.height, 0) + gap * (pages.length - 1);
+    const ctx = out.getContext('2d');
+    if (!ctx) throw new Error('canvas');
+    ctx.fillStyle = '#e9edf3';
+    ctx.fillRect(0, 0, out.width, out.height);
+    let y = 0;
+    pages.forEach((p) => { ctx.drawImage(p, 0, y); y += p.height + gap; });
+    return out;
+}
+
 function makePdf(pages) {
     const enc = new TextEncoder();
     const chunks = [];
@@ -1172,6 +1595,11 @@ function normalizeDraft(m) {
     base.discountValue = String(base.discountValue || '');
     base.waste = String(base.waste == null ? '5' : base.waste);
     if (!base.waste.trim()) base.waste = '5';
+    base.template = templateKey(base.template);
+    base.showPrices = base.showPrices !== false;
+    base.showQty = base.showQty !== false;
+    base.showPhotos = base.showPhotos !== false;
+    ['duration', 'payment', 'validity', 'terms', 'quoteNo'].forEach((k) => { base[k] = String(base[k] == null ? '' : base[k]); });
     base.example = !!base.example;
     return base;
 }
@@ -1398,7 +1826,7 @@ function priceFor(cat, prefer) {
 }
 // ---------- عناصر الصفحة ----------
 const el = id => document.getElementById(id);
-const fields = ['office', 'client', 'phone', 'project', 'discountMode', 'discountValue', 'notes'];
+const fields = ['office', 'client', 'phone', 'project', 'discountMode', 'discountValue', 'notes', 'duration', 'payment', 'validity', 'terms'];
 function esc(value) { return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function pctText(v) { return `${num(Math.round(v * 10) / 10)}%`; }
 function draftEdited() { el('status').textContent = ''; updateTotal(); scheduleDraftSave(); }
@@ -1732,13 +2160,33 @@ el('logoInput').addEventListener('change', async () => {
 el('logoClear').addEventListener('click', () => { brand.logo = ''; renderBrand(); saveBrandSoon(); el('brandStatus').textContent = 'امسح اللوجو.'; });
 el('example').addEventListener('click', () => { if ((model.office || model.client || model.project || model.items.some(x => x.desc) || pictures.some(Boolean)) && !confirm('ده هيستبدل العرض الحالي بالمثال. تكمل؟')) return; model = exampleDraft(); model.phone = ''; pictures = [...sampleImages]; activeQuoteId = null; render(); el('restored').hidden = true; el('status').textContent = 'المثال للتجربة، والصور توضيحية.'; scheduleDraftSave(); schedulePhotoSave(); });
 el('reset').addEventListener('click', () => { if (!confirm('ده هيمسح البيانات والصور اللي في العرض الحالي. تكمل؟')) return; model = { ...EMPTY_DRAFT, items: [newItem()], rooms: [newRoom('صالة')] }; pictures = [null, null, null, null]; activeQuoteId = null; render(); el('restored').hidden = true; topStatus(''); draftEdited(); schedulePhotoSave(); el('office').focus(); });
+async function quoteBlob(kind) {
+    const pages = await drawQuote(model, pictures, todayLabel(), 'pdf', brand);
+    if (kind === 'pdf') return makePdf(pages);
+    const flat = await stitchPages(pages);
+    return new Promise((resolve) => flat.toBlob(resolve, 'image/png'));
+}
 async function clientFile(kind) {
     const status = el('status'), controls = [el('pdf'), el('png')];
     status.className = 'status';
     if (imagePending) { status.textContent = 'استنى الصور تجهز الأول.'; return; }
     if (!model.office.trim() || !model.client.trim() || !model.items.length || model.items.some(x => !x.desc.trim() || !x.qty.trim() || !x.price.trim() || parseNum(x.qty) <= 0)) { status.classList.add('error'); status.textContent = 'اكتب اسم المكتب والعميل، وكمّل وصف كل بند والكمية وسعر البيع الأول.'; return; }
     controls.forEach(b => b.disabled = true); status.textContent = 'بيجهّز العرض…';
-    try { const pages = await drawQuote(model, pictures, todayLabel(), kind, brand); const blob = kind === 'pdf' ? makePdf(pages) : await new Promise(r => pages[0].toBlob(r, 'image/png')); if (!blob) throw Error('blob'); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `عرض-سعر-التشطيب.${kind}`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); status.textContent = 'الملف جاهز. لو ما ظهرش، افتح التنزيلات في المتصفح.'; } catch { status.classList.add('error'); status.textContent = kind === 'png' ? 'العرض طويل أو الصورة ما اتحفظتش. جرّب تنزّل PDF.' : 'مش قادر أجهّز الملف. جرّب صور أصغر أو متصفح تاني.'; } finally { controls.forEach(b => b.disabled = false); }
+    try {
+        const blob = await quoteBlob(kind);
+        if (!blob) throw Error('blob');
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const who = String(model.client || '').trim().replace(/[\\/:*?"<>|]/g, '');
+        a.download = `عرض-سعر${who ? '-' + who : ''}.${kind}`;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        status.textContent = 'الملف جاهز. لو ما ظهرش، افتح التنزيلات في المتصفح.';
+    } catch (e) {
+        status.classList.add('error');
+        status.textContent = 'مش قادر أجهّز الملف. جرّب صور أصغر أو متصفح تاني.';
+    } finally { controls.forEach(b => b.disabled = false); }
 }
 el('pdf').addEventListener('click', () => clientFile('pdf'));
 el('png').addEventListener('click', () => clientFile('png'));
@@ -2314,6 +2762,98 @@ start();
         new MutationObserver(onShown).observe(app, { attributes: true, attributeFilter: ['hidden'] });
         if (!app.hidden) onShown();
     }
+})();
+
+</script>
+<script>
+/* ---------- واجهة قوالب العرض والمعاينة ---------- */
+(function () {
+    'use strict';
+    function byId(id) { return document.getElementById(id); }
+
+    function renderTpl() {
+        var box = byId('tplGrid');
+        if (!box) return;
+        var active = templateKey(model.template);
+        box.innerHTML = QUOTE_TEMPLATES.map(function (t) {
+            return '<button type="button" class="tpl-card" data-tpl="' + t.key + '" aria-pressed="' + (active === t.key) + '">'
+                + '<span class="tpl-thumb tpl-' + t.key + '">' + t.name + '</span>'
+                + '<b>' + t.name + ' · ' + t.tag + '</b><span>' + t.desc + '</span></button>';
+        }).join('');
+    }
+    function renderToggles() {
+        var box = byId('viewToggles');
+        if (!box) return;
+        Array.prototype.forEach.call(box.querySelectorAll('[data-toggle]'), function (b) {
+            var k = b.getAttribute('data-toggle');
+            b.setAttribute('aria-pressed', model[k] === false ? 'false' : 'true');
+        });
+    }
+    function sync() { renderTpl(); renderToggles(); }
+
+    function issue() {
+        if (!String(model.office || '').trim() || !String(model.client || '').trim()) return 'اكتب اسم المكتب واسم العميل الأول.';
+        if (!model.items.length) return 'ضيف بند واحد على الأقل.';
+        var bad = model.items.some(function (x) {
+            return !String(x.desc || '').trim() || !String(x.qty || '').trim() || parseNum(x.qty) <= 0 || (!String(x.price || '').trim() && model.showPrices !== false);
+        });
+        if (bad) return 'كمّل وصف كل بند والكمية وسعر البيع.';
+        return '';
+    }
+
+    async function openPreview() {
+        var status = byId('status');
+        var why = issue();
+        if (why) { if (status) { status.className = 'status error'; status.textContent = why; } return; }
+        var modal = byId('previewModal'), box = byId('pvPages'), info = byId('pvInfo');
+        if (!modal || !box) return;
+        modal.hidden = false;
+        box.innerHTML = '<p class="pv-note">بنجهّز المعاينة…</p>';
+        if (info) info.textContent = '';
+        try {
+            var pages = await drawQuote(model, pictures, todayLabel(), 'pdf', brand);
+            box.innerHTML = pages.map(function (p, i) {
+                return '<img alt="صفحة ' + (i + 1) + '" src="' + p.toDataURL('image/jpeg', 0.94) + '">';
+            }).join('');
+            var tpl = QUOTE_TEMPLATES.filter(function (t) { return t.key === templateKey(model.template); })[0];
+            if (info) info.textContent = (tpl ? tpl.name + ' · ' : '') + pages.length + ' صفحة A4';
+        } catch (e) {
+            box.innerHTML = '<p class="pv-note">مش قادر أجهّز المعاينة. جرّب تقلّل الصور أو تنزّل PDF.</p>';
+        }
+    }
+    function closePreview() {
+        var modal = byId('previewModal');
+        if (modal) modal.hidden = true;
+        var box = byId('pvPages');
+        if (box) box.innerHTML = '';
+    }
+
+    document.addEventListener('click', function (e) {
+        if (!e.target || !e.target.closest) return;
+        var card = e.target.closest('[data-tpl]');
+        if (card) { model.template = card.getAttribute('data-tpl'); sync(); draftEdited(); return; }
+        var tg = e.target.closest('[data-toggle]');
+        if (tg) {
+            var k = tg.getAttribute('data-toggle');
+            model[k] = model[k] === false;
+            sync();
+            draftEdited();
+            return;
+        }
+        if (e.target.closest('#preview')) { e.preventDefault(); openPreview(); return; }
+        if (e.target.closest('#pvClose')) { closePreview(); return; }
+        if (e.target.closest('#pvPdf')) { clientFile('pdf'); return; }
+        if (e.target.closest('#pvPng')) { clientFile('png'); return; }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePreview(); });
+
+    var renderOriginal = render;
+    render = function () {
+        var out = renderOriginal.apply(this, arguments);
+        sync();
+        return out;
+    };
+    sync();
 })();
 
 </script>
