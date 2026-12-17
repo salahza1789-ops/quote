@@ -4474,5 +4474,85 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
 })();
 
 </script>
+<style>/* المرحلة ٩: تواريخ الدخول */
+.po-times{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:#5a6b80;margin-top:6px}
+.po-times b{color:#0e1f36;font-weight:700}
+.po-times .po-dot{color:#b8c4d2}
+.po-time-badge{border-radius:999px;padding:3px 10px;font-weight:700;font-size:12px;background:#fbf1dc;color:#8a6416}
+</style>
+<script>
+/* المرحلة ٩: تواريخ الدخول وعدد العروض في لوحة المكاتب (أرقام وتواريخ بس) */
+(function () {
+    'use strict';
+    function byId(id) { return document.getElementById(id); }
+    function esc2(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+    function fmt(ts) {
+        if (!ts) return '';
+        var d = new Date(ts);
+        if (isNaN(d.getTime())) return '';
+        try {
+            return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(d);
+        } catch (e) { return d.toISOString().slice(0, 16).replace('T', ' '); }
+    }
+
+    // تسجيل آخر دخول (السيرفر نفسه بيمنع التحديث أكتر من مرة كل 5 دقايق)
+    var touched = false;
+    function touch() {
+        var uid = null;
+        try { uid = session && session.user ? session.user.id : null; } catch (e) { uid = null; }
+        if (!uid || touched) return;
+        touched = true;
+        try { sb.rpc('office_touch').then(function () { /* لا شيء */ }, function () { /* لا شيء */ }); } catch (e) { /* مش مشكلة */ }
+    }
+
+    function rows() {
+        return (typeof adminOffices !== 'undefined' && Array.isArray(adminOffices)) ? adminOffices : [];
+    }
+    function officeById(id) {
+        var list = rows();
+        for (var i = 0; i < list.length; i++) { if (String(list[i].id) === String(id)) return list[i]; }
+        return null;
+    }
+    function lineFor(o) {
+        if (!o) return '';
+        if (!o.claimed) return '<span class="po-time-badge pending">لسه ما دخلش — لسه بكود</span>';
+        var parts = [];
+        parts.push('<span>دخل أول مرة: <b>' + esc2(fmt(o.claimed_at) || '—') + '</b></span>');
+        parts.push('<span>آخر دخول: <b>' + esc2(fmt(o.last_seen_at) || '—') + '</b></span>');
+        parts.push('<span>عدد العروض: <b>' + esc2(String(o.quote_count || 0)) + '</b></span>');
+        return parts.join('<span class="po-dot">·</span>');
+    }
+    function decorate() {
+        var box = byId('planOffices');
+        if (!box) return;
+        Array.prototype.forEach.call(box.querySelectorAll('.plan-office[data-id]'), function (row) {
+            var o = officeById(row.getAttribute('data-id'));
+            if (!o) return;
+            var el = row.querySelector('.po-times');
+            if (!el) {
+                el = document.createElement('div');
+                el.className = 'po-times';
+                var head = row.querySelector('.po-head');
+                if (head && head.nextSibling) row.insertBefore(el, head.nextSibling);
+                else row.appendChild(el);
+            }
+            var html = lineFor(o);
+            if (el.innerHTML !== html) el.innerHTML = html;
+        });
+    }
+
+    var app = byId('app');
+    if (app) {
+        new MutationObserver(function () { if (!app.hidden) touch(); }).observe(app, { attributes: true, attributeFilter: ['hidden'] });
+        if (!app.hidden) touch();
+    }
+    var box = byId('planOffices');
+    if (box) new MutationObserver(decorate).observe(box, { childList: true, subtree: true });
+    setTimeout(decorate, 2500);
+    setTimeout(decorate, 5000);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && app && !app.hidden) { touched = false; touch(); } });
+})();
+
+</script>
 </body>
 </html>
