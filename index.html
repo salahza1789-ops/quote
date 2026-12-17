@@ -4838,5 +4838,232 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
 })();
 
 </script>
+<style>/* المرحلة ١٣: خطوات إنشاء العرض */
+.stepbar{background:linear-gradient(180deg,#f6f8fb 70%,rgba(246,248,251,.85));padding:4px 0 8px;margin:0 0 12px;border-bottom:1px solid #e4ebf3}
+.step-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.step-chip{display:flex;align-items:center;gap:8px;border:1px solid #dde5ee;background:#fff;border-radius:12px;padding:8px 12px;font-size:13px;color:#5a6b80;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.step-chip b{width:22px;height:22px;border-radius:50%;background:#eef2f7;color:#5a6b80;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.step-chip.on{border-color:#c6a03e;background:#fffdf5;color:#0e1f36;font-weight:700}
+.step-chip.on b{background:#c6a03e;color:#20180a}
+.step-nav{display:flex;align-items:center;gap:10px;margin-top:8px;justify-content:space-between}
+.step-btns{display:flex;gap:8px}
+.step-count{font-size:12.5px;color:#5a6b80}
+.step-tail{margin:4px 0 18px;padding-top:10px;border-top:1px solid #e4ebf3}
+.step-prev,.step-next{padding:9px 16px;border-radius:10px}
+.step-prev:disabled{opacity:.45}
+.step-note{margin:8px 0 0;font-size:12.5px;color:#8a6416;background:#fbf1dc;border-radius:10px;padding:8px 10px}
+.rev-rows{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:6px 0 10px}
+.rev-row{border:1px solid #e4ebf3;border-radius:12px;padding:9px 11px;font-size:13px;color:#5a6b80;display:flex;flex-direction:column;gap:4px}
+.rev-row b{color:#0e1f36;font-size:14.5px;font-weight:700}
+.rev-row em{color:#a32626;font-style:normal;font-weight:600}
+.rev-total{grid-column:1/-1;background:#0e1f36;border-color:#0e1f36}
+.rev-total span{color:#c9d6e6}
+.rev-total b{color:#fff;font-size:18px}
+.rev-warn{margin:0 0 10px;font-size:13px;color:#8a6416;background:#fbf1dc;border-radius:10px;padding:9px 11px}
+.rev-ok{margin:0 0 10px;font-size:13px;color:#1c7a4b;background:#e4f6ec;border-radius:10px;padding:9px 11px}
+@media (min-width:721px){.step-chip{flex:1 1 0;justify-content:center;min-width:0}}
+@media screen{.step-off{display:none !important}}
+@media print{.step-off{display:block !important}}
+@media (max-width:720px){
+  .rev-rows{grid-template-columns:1fr}
+  .step-count{font-size:11.5px}
+  .step-prev,.step-next{padding:9px 12px;font-size:13px}
+}
+</style>
+<script>
+/* المرحلة ١٣: إنشاء العرض بخطوات */
+(function () {
+    'use strict';
+    var STEP_KEY = 'quote_step13';
+    var cur = 1;
+    var STEPS = [
+        { n: 1, t: 'بيانات العميل', s: 'اسم العميل والموبايل والمشروع' },
+        { n: 2, t: 'بنود الشغل', s: 'كل بند بكميته وسعره' },
+        { n: 3, t: 'الأسعار والملاحظات', s: 'خصم، مصاريف، ضريبة، شروط' },
+        { n: 4, t: 'المراجعة والتصدير', s: 'شوف العرض ونزّله PDF أو صورة' }
+    ];
+    var PANEL_STEP = {
+        fieldsPanel: 1,
+        itemsPanel: 2,
+        discountPanel: 3,
+        extrasPanel: 3,
+        termsPanel: 3,
+        photosPanel: 4,
+        exportPanel: 4
+    };
+
+    function byId(id) { return document.getElementById(id); }
+    function esc2(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+    function pane() { return document.querySelector('[data-pane="builder"]'); }
+
+    function buildBar() {
+        var p = pane();
+        if (!p || byId('stepBar')) return;
+        var bar = document.createElement('div');
+        bar.id = 'stepBar';
+        bar.className = 'stepbar';
+        bar.innerHTML = '<div class="step-chips" role="tablist">'
+            + STEPS.map(function (s) {
+                return '<button type="button" class="step-chip" data-step="' + s.n + '" role="tab"><b>' + s.n + '</b><span>' + esc2(s.t) + '</span></button>';
+            }).join('')
+            + '</div>'
+            + '<div class="step-nav"><span class="step-count" id="stepCount"></span>'
+            + '<span class="step-btns"><button type="button" class="step-prev" data-nav="prev">السابق</button>'
+            + '<button type="button" class="step-next primary" data-nav="next">التالي</button></span></div>'
+            + '<p class="step-note" id="stepNote" hidden></p>';
+        var firstPanel = byId('fieldsPanel');
+        if (firstPanel && firstPanel.parentNode === p) p.insertBefore(bar, firstPanel);
+        else p.insertBefore(bar, p.firstChild);
+        p.addEventListener('click', function (e) {
+            var chip = e.target.closest('[data-step]');
+            if (chip) { go(Number(chip.getAttribute('data-step'))); return; }
+            var nav = e.target.closest('[data-nav]');
+            if (nav) go(nav.getAttribute('data-nav') === 'next' ? cur + 1 : cur - 1);
+        });
+    }
+
+    function buildTail() {
+        var p = pane();
+        if (!p || byId('stepTail')) return;
+        var tail = document.createElement('div');
+        tail.id = 'stepTail';
+        tail.className = 'step-nav step-tail';
+        tail.innerHTML = '<span class="step-count" id="stepCountTail"></span>'
+            + '<span class="step-btns"><button type="button" class="step-prev" data-nav="prev">السابق</button>'
+            + '<button type="button" class="step-next primary" data-nav="next">التالي</button></span>';
+        p.appendChild(tail);
+    }
+
+    function buildReview() {
+        var p = pane();
+        if (!p || byId('stepReview')) return;
+        var box = document.createElement('section');
+        box.className = 'panel';
+        box.id = 'stepReview';
+        var photos = byId('photosPanel');
+        if (photos && photos.parentNode === p) p.insertBefore(box, photos);
+        else p.appendChild(box);
+    }
+
+    function review() {
+        var box = byId('stepReview');
+        if (!box) return;
+        var v = function (id) { var e = byId(id); return e ? String(e.value || '').trim() : ''; };
+        var client = v('client');
+        var phone = v('phone');
+        var project = v('project');
+        var status = v('quoteStatus');
+        var lines = document.querySelectorAll('#items .line').length;
+        var totalTxt = (byId('total') ? byId('total').textContent : '') || '';
+        var marginTxt = (byId('marginLine') ? byId('marginLine').textContent : '') || '';
+        var notes = v('notes');
+        var missing = [];
+        if (!client) missing.push('اسم العميل');
+        if (!phone) missing.push('رقم الموبايل');
+        if (!project) missing.push('اسم المشروع أو العنوان');
+        if (!lines) missing.push('بند واحد على الأقل');
+        box.innerHTML = '<h2>مراجعة العرض</h2>'
+            + '<div class="rev-rows">'
+            + '<div class="rev-row"><span>العميل</span><b>' + (client ? esc2(client) : '<em>مش مكتوب</em>') + '</b></div>'
+            + '<div class="rev-row"><span>الموبايل</span><b>' + (phone ? esc2(phone) : '<em>مش مكتوب</em>') + '</b></div>'
+            + '<div class="rev-row"><span>المشروع</span><b>' + (project ? esc2(project) : '<em>مش مكتوب</em>') + '</b></div>'
+            + '<div class="rev-row"><span>عدد البنود</span><b>' + lines + '</b></div>'
+            + '<div class="rev-row"><span>حالة العرض</span><b>' + esc2(status || 'مسودة') + '</b></div>'
+            + '<div class="rev-row rev-total"><b>' + esc2(totalTxt || 'الإجمالي: —') + '</b></div>'
+            + (marginTxt ? '<div class="rev-row"><span>مكسبك المتوقع</span><b>' + esc2(marginTxt) + '</b></div>' : '')
+            + (notes ? '<div class="rev-row"><span>ملاحظات</span><b>' + esc2(notes.slice(0, 120)) + '</b></div>' : '')
+            + '</div>'
+            + (missing.length
+                ? '<p class="rev-warn">لسه ناقص: ' + esc2(missing.join(' · ')) + '. تقدر تحفظ زي ما هو، بس العرض هيطلع ناقص.</p>'
+                : '<p class="rev-ok">كل حاجة موجودة. راجع الشكل تحت، وبعدين احفظ العرض أو نزّله.</p>')
+            + '<div class="actions"><button type="button" data-rev="save" class="primary">احفظ العرض في القائمة</button>'
+            + '<button type="button" data-rev="pdf">نزّل PDF</button>'
+            + '<button type="button" data-rev="png">نزّل صورة PNG</button></div>';
+        box.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-rev]');
+            if (!b) return;
+            var map = { save: 'save', pdf: 'pdf', png: 'png' };
+            var target = byId(map[b.getAttribute('data-rev')]);
+            if (target) target.click();
+        });
+    }
+
+    function apply() {
+        var p = pane();
+        if (!p) return;
+        Object.keys(PANEL_STEP).forEach(function (id) {
+            var el = byId(id);
+            if (!el) return;
+            if (PANEL_STEP[id] === cur) el.classList.remove('step-off');
+            else el.classList.add('step-off');
+        });
+        var rev = byId('stepReview');
+        if (rev) { if (cur === 4) rev.classList.remove('step-off'); else rev.classList.add('step-off'); }
+        var chips = p.querySelectorAll('.step-chip');
+        Array.prototype.forEach.call(chips, function (c) {
+            var on = Number(c.getAttribute('data-step')) === cur;
+            c.classList.toggle('on', on);
+            c.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        var label = 'خطوة ' + cur + ' من 4 — ' + STEPS[cur - 1].t;
+        var cnt = byId('stepCount');
+        if (cnt) cnt.textContent = label;
+        var cnt2 = byId('stepCountTail');
+        if (cnt2) cnt2.textContent = label;
+        Array.prototype.forEach.call(p.querySelectorAll('[data-nav="prev"]'), function (b) { b.disabled = cur === 1; });
+        Array.prototype.forEach.call(p.querySelectorAll('[data-nav="next"]'), function (b) { b.textContent = cur === 4 ? 'رجع للبيانات' : 'التالي'; });
+        if (cur === 4) review();
+    }
+
+    function go(n) {
+        n = Math.max(1, Math.min(4, n || 1));
+        if (n > cur) {
+            var note = byId('stepNote');
+            var client = byId('client');
+            if (cur === 1 && note && client && !String(client.value || '').trim()) {
+                note.hidden = false;
+                note.textContent = 'مفيش اسم عميل لسه. مش مشكلة، بس العرض هيطلع من غير اسم — اكتبه وقت ما تحب.';
+            } else if (note) note.hidden = true;
+        }
+        cur = n;
+        try { sessionStorage.setItem(STEP_KEY, String(cur)); } catch (e) { }
+        apply();
+        var p = pane();
+        if (p) {
+            var top = p.getBoundingClientRect().top + window.pageYOffset - 12;
+            window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' });
+        }
+    }
+
+    buildBar();
+    buildReview();
+    buildTail();
+    cur = 1;
+    apply();
+
+    // كل ما الشاشة ترسم من جديد، حدّث المراجعة لو إحنا في الخطوة الأخيرة
+    if (typeof render === 'function') {
+        var _render13 = render;
+        render = function () {
+            var out = _render13.apply(this, arguments);
+            if (cur === 4) setTimeout(review, 60);
+            return out;
+        };
+    }
+
+    // أول ما تدخل «عرض جديد» ابدأ من الخطوة الأولى، وحدّث شكل الخطوات
+    document.addEventListener('click', function (e) {
+        var t = e.target.closest ? e.target.closest('[data-goto="builder"]') : null;
+        if (t) { cur = 1; setTimeout(function () { apply(); }, 80); }
+    }, true);
+    var app = byId('app');
+    if (app) {
+        new MutationObserver(function () { if (!app.hidden) apply(); }).observe(app, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    var items = byId('items');
+    if (items) items.addEventListener('input', function () { if (cur === 4) review(); });
+})();
+
+</script>
 </body>
 </html>
