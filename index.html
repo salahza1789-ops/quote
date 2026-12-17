@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="googlebot" content="noindex, nofollow, noarchive"><title>عروض | برنامج عروض أسعار التشطيب</title><meta name="theme-color" content="#0e1f36"><meta name="description" content="برنامج عروض أسعار لمكاتب التشطيب والديكور: بنود وحصر كميات وصور وعرض PDF جاهز للعميل."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><style>:root{
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="googlebot" content="noindex, nofollow, noarchive"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0e1f36"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="عروض"><title>عروض | برنامج عروض أسعار التشطيب</title><meta name="theme-color" content="#0e1f36"><meta name="description" content="برنامج عروض أسعار لمكاتب التشطيب والديكور: بنود وحصر كميات وصور وعرض PDF جاهز للعميل."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><style>:root{
   color-scheme:light;
   --ink:#101b2b;--muted:#5c6b7e;
   --navy:#0e1f36;--navy-2:#16304f;--navy-3:#0a1728;
@@ -252,7 +252,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="content">
     <div class="topbar">
       <div class="tb-title"><span class="eyebrow" id="tbEyebrow">نظرة عامة</span><h1 id="tbTitle">لوحة التحكم</h1></div>
-      <p class="small tb-account" id="accountLine"></p>
+      <p class="small tb-account" id="accountLine"></p><div class="pwa-wrap"><button type="button" id="pwaInstall" class="pwa-btn" hidden>ثبّت التطبيق</button><button type="button" id="pwaHelp" class="pwa-btn ghost" hidden>ثبّت التطبيق</button></div>
     </div>
     <div class="flash"><p class="restored" id="restored" hidden></p><p class="status" id="topStatus" role="status"></p></div>
     <div class="panes">
@@ -5380,5 +5380,122 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
 })();
 
 </script>
+<style>/* المرحلة ١٦: زرار التثبيت */
+.pwa-wrap{display:flex;gap:8px;align-items:center}
+.pwa-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:#0e1f36;color:#fff;border:1px solid #0e1f36;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.pwa-btn:hover{background:#16304f}
+.pwa-btn.ghost{background:#fff;color:#0e1f36;border-color:#d7dfea}
+.pwa-btn::before{content:'↓';font-size:14px;line-height:1}
+#pwaSheet{position:fixed;inset:0;z-index:120;background:rgba(9,18,30,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+#pwaSheet .sheet{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:18px 18px 14px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+#pwaSheet h3{margin:0 0 8px;font-size:16px;color:#0e1f36}
+#pwaSheet ol{margin:0 0 12px;padding-inline-start:20px;color:#3c4a5c;font-size:14px;line-height:2}
+#pwaSheet .acts{display:flex;justify-content:flex-end;gap:8px}
+#pwaSheet button{padding:9px 16px;border-radius:10px;border:1px solid #d7dfea;background:#fff;font-family:inherit;font-weight:700;cursor:pointer}
+#pwaSheet button.primary{background:#0e1f36;color:#fff;border-color:#0e1f36}
+@media (max-width:720px){.pwa-btn{padding:8px 11px;font-size:12px}}
+</style>
+<script>
+/* المرحلة ١٦: تثبيت التطبيق على الشاشة الرئيسية (PWA) */
+(function () {
+    'use strict';
+    var deferred = null;
+    var standalone = false;
+    try {
+        standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    } catch (e) { standalone = false; }
+
+    function byId(id) { return document.getElementById(id); }
+
+    function isIOS() {
+        var ua = navigator.userAgent || '';
+        if (/iPad|iPhone|iPod/.test(ua)) return true;
+        return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    }
+
+    function show(el, yes) { if (el) el.hidden = !yes; }
+
+    function toast(msg) {
+        var node = byId('topStatus');
+        if (node) {
+            node.className = 'status';
+            node.textContent = msg;
+            setTimeout(function () { if (node.textContent === msg) node.textContent = ''; }, 6000);
+        }
+    }
+
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () { });
+        });
+    }
+
+    function refresh() {
+        var install = byId('pwaInstall');
+        var help = byId('pwaHelp');
+        if (standalone) { show(install, false); show(help, false); return; }
+        if (deferred) { show(install, true); show(help, false); return; }
+        show(install, false);
+        show(help, isIOS());
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferred = e;
+        refresh();
+    });
+
+    window.addEventListener('appinstalled', function () {
+        deferred = null;
+        show(byId('pwaInstall'), false);
+        show(byId('pwaHelp'), false);
+        closeSheet();
+        toast('اتثبت التطبيق. هتلاقي أيقونته على الشاشة الرئيسية.');
+    });
+
+    function openSheet() { var s = byId('pwaSheet'); if (s) s.hidden = false; }
+    function closeSheet() { var s = byId('pwaSheet'); if (s) s.hidden = true; }
+
+    document.addEventListener('click', function (e) {
+        if (!e.target || !e.target.closest) return;
+        if (e.target.closest('#pwaInstall')) {
+            e.preventDefault();
+            if (!deferred) { refresh(); return; }
+            var d = deferred;
+            deferred = null;
+            show(byId('pwaInstall'), false);
+            d.prompt();
+            if (d.userChoice && d.userChoice.then) {
+                d.userChoice.then(function (res) {
+                    if (res && res.outcome === 'accepted') toast('تمام، التطبيق بيتثبت.');
+                    else refresh();
+                }).catch(function () { });
+            }
+            return;
+        }
+        if (e.target.closest('#pwaHelp')) { e.preventDefault(); openSheet(); return; }
+        if (e.target.closest('#pwaSheetClose')) { closeSheet(); return; }
+        var sheet = byId('pwaSheet');
+        if (sheet && !sheet.hidden && e.target === sheet) { closeSheet(); return; }
+    });
+
+    try {
+        var go = new URLSearchParams(location.search).get('go');
+        if (go) {
+            var map = { builder: 'builder', quotes: 'quotes', clients: 'clients', dashboard: 'dashboard' };
+            var target = map[go];
+            if (target) setTimeout(function () {
+                var btn = document.querySelector('[data-goto="' + target + '"]');
+                if (btn) btn.click();
+            }, 700);
+        }
+    } catch (e) { }
+
+    window.addEventListener('load', function () { setTimeout(refresh, 800); });
+    setTimeout(refresh, 2500);
+})();
+
+</script>
+<div id="pwaSheet" hidden><div class="sheet"><h3>ثبّت التطبيق على شاشتك الرئيسية</h3><ol><li>اضغط زرار «مشاركة» في سفاري (المربع اللي فيه سهم لفوق).</li><li>اختار «إضافة إلى الشاشة الرئيسية».</li><li>اضغط «إضافة» — هيبقى عندك أيقونة زي أي تطبيق.</li></ol><div class="acts"><button type="button" class="primary" id="pwaSheetClose">تمام</button></div></div></div>
 </body>
 </html>
