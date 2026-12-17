@@ -4211,5 +4211,154 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
 })();
 
 </script>
+<style>/* المرحلة ٧: كود جديد */
+.nc-card{border:1px solid #e4d5a8;background:#fffaf0;border-radius:14px;padding:12px;margin:10px 0}
+.nc-card .nc-title{margin:0 0 8px;font-weight:700;color:#0e1f36}
+.nc-card .field{margin:0 0 8px}
+.nc-card #newCodeValue{font-weight:700;letter-spacing:2px;font-size:17px}
+.nc-card .actions{margin:0}
+</style>
+<script>
+/* المرحلة ٧: توليد كود جديد لمكتب من لوحة الإدارة */
+(function () {
+    'use strict';
+    var LAST = null;
+    function byId(id) { return document.getElementById(id); }
+    function esc2(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+    function pretty(code) {
+        var raw = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+        return raw.length > 5 ? raw.slice(0, 5) + '-' + raw.slice(5) : raw;
+    }
+    function say(text, bad) {
+        var s = byId('newCodeStatus');
+        if (!s) return;
+        s.className = bad ? 'status error' : 'status';
+        s.textContent = text;
+    }
+
+    function resultBox() {
+        var box = byId('newCodeBox');
+        if (box) return box;
+        var panel = byId('adminPanel');
+        if (!panel) return null;
+        box = document.createElement('div');
+        box.id = 'newCodeBox';
+        box.hidden = true;
+        box.innerHTML = '<div class="nc-card"><p class="nc-title" id="newCodeTitle"></p>'
+            + '<label class="field">كود المكتب الجديد<input id="newCodeValue" readonly dir="ltr"></label>'
+            + '<div class="actions"><button type="button" id="newCodeCopy">انسخ الكود</button>'
+            + '<button type="button" id="newCodeWa">ابعت على واتساب</button>'
+            + '<button type="button" id="newCodeClose">اقفل</button></div></div>'
+            + '<p class="status" id="newCodeStatus" role="status"></p>';
+        panel.appendChild(box);
+        return box;
+    }
+
+    function showCode(name, code) {
+        var box = resultBox();
+        if (!box) return;
+        LAST = { name: name, code: code };
+        byId('newCodeTitle').textContent = 'كود جديد لمكتب ' + name;
+        byId('newCodeValue').value = pretty(code);
+        box.hidden = false;
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        say('الكود اتولّد. انسخه وابعته للمكتب — الكود القديم بقى مش شغال.');
+    }
+
+    async function makeCode(officeId, name, btn) {
+        if (btn) { btn.disabled = true; }
+        say('بولّد كود جديد…');
+        var res = null;
+        try { res = await sb.rpc('office_new_code', { p_office_id: officeId }); } catch (e) { res = null; }
+        if (btn) { btn.disabled = false; }
+        var d = res && res.data ? res.data : null;
+        if (d && d.ok && d.code) {
+            showCode(d.office || name || 'المكتب', d.code);
+            if (typeof loadAdminList === 'function') { try { loadAdminList(); } catch (e) { /* مش مشكلة */ } }
+            return;
+        }
+        var box = resultBox();
+        if (d && d.error === 'owned') {
+            if (box) { box.hidden = false; byId('newCodeTitle').textContent = 'مكتب ' + (name || '') + ' مربوط بحساب'; byId('newCodeValue').value = ''; }
+            say(d.message || 'المكتب ده مربوط بحساب شغال، فمفيش كود جديد بيتولّد له.', true);
+            return;
+        }
+        if (d && d.error === 'admin') { say('الزرار ده لصاحب المنصة بس.', true); return; }
+        say('مش قادر أولّد كود دلوقتي. جرّب تاني.', true);
+    }
+
+    function addButtonToAdminList() {
+        var list = byId('adminList');
+        if (!list) return;
+        Array.prototype.forEach.call(list.querySelectorAll('.quote-row[data-office]'), function (row) {
+            if (row.querySelector('[data-newcode]')) return;
+            var actions = row.querySelector('.row-actions');
+            if (!actions) return;
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.setAttribute('data-newcode', row.getAttribute('data-office'));
+            b.setAttribute('data-name', (row.querySelector('.who') || {}).textContent || '');
+            b.textContent = 'كود جديد';
+            actions.insertBefore(b, actions.firstChild);
+        });
+    }
+    function addButtonToPlanOffices() {
+        var box = byId('planOffices');
+        if (!box) return;
+        Array.prototype.forEach.call(box.querySelectorAll('.plan-office[data-id]'), function (row) {
+            if (row.querySelector('[data-newcode]')) return;
+            var acts = row.querySelector('.po-acts');
+            if (!acts) return;
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.setAttribute('data-newcode', row.getAttribute('data-id'));
+            b.setAttribute('data-name', (row.querySelector('.po-head b') || {}).textContent || '');
+            b.textContent = 'ولّد كود جديد';
+            acts.appendChild(b);
+        });
+    }
+    function refreshButtons() { addButtonToAdminList(); addButtonToPlanOffices(); }
+
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var btn = t.closest('[data-newcode]');
+        if (btn) {
+            e.preventDefault();
+            e.stopPropagation();
+            makeCode(btn.getAttribute('data-newcode'), btn.getAttribute('data-name'), btn);
+            return;
+        }
+        if (t.closest('#newCodeCopy')) {
+            var v = byId('newCodeValue').value;
+            if (typeof copyText === 'function') {
+                copyText(v).then(function (ok) { say(ok ? 'اتنسخ الكود.' : 'مش قادر أنسخ لوحده. اضغط على خانة الكود وانسخه بإيدك.', !ok); });
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(v).then(function () { say('اتنسخ الكود.'); }, function () { say('مش قادر أنسخ لوحده.', true); });
+            }
+            return;
+        }
+        if (t.closest('#newCodeWa')) {
+            if (LAST && typeof shareWhatsApp === 'function') shareWhatsApp(LAST.code, LAST.name);
+            return;
+        }
+        if (t.closest('#newCodeClose')) {
+            var box = byId('newCodeBox');
+            if (box) box.hidden = true;
+            return;
+        }
+    }, true);
+
+    var admin = byId('adminPanel');
+    if (admin) {
+        new MutationObserver(refreshButtons).observe(admin, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+        if (!admin.hidden) refreshButtons();
+    }
+    var plans = byId('planOffices');
+    if (plans) new MutationObserver(refreshButtons).observe(plans, { childList: true, subtree: true });
+    setTimeout(refreshButtons, 2500);
+})();
+
+</script>
 </body>
 </html>
