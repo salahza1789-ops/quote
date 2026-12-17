@@ -1712,6 +1712,25 @@ function prettyCode(code) {
     return raw.length > 5 ? raw.slice(0, 5) + '-' + raw.slice(5) : raw;
 }
 function cleanCode(value) { return String(value || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
+// زيادة شهور بالسنة الميلادية زي Postgres بالظبط: لو اليوم مش موجود في الشهر الجديد، ناخد آخر يوم فيه.
+function addMonths(dateStr, n) {
+    const parts = String(dateStr || '').slice(0, 10).split('-').map(Number);
+    if (parts.length !== 3 || !parts[0]) return '';
+    const total = parts[0] * 12 + (parts[1] - 1) + n;
+    const ny = Math.floor(total / 12), nm = (total % 12) + 1;
+    const last = new Date(Date.UTC(ny, nm, 0)).getUTCDate();
+    const nd = Math.min(parts[2], last);
+    return ny + '-' + String(nm).padStart(2, '0') + '-' + String(nd).padStart(2, '0');
+}
+function daysBetween(a, b) {
+    return Math.round((Date.parse(String(b).slice(0, 10) + 'T00:00:00Z') - Date.parse(String(a).slice(0, 10) + 'T00:00:00Z')) / 86400000);
+}
+function monthsFromBase(office, months) {
+    const paid = String((office && office.paid_until) || '').slice(0, 10);
+    const base = (paid && paid >= adminToday) ? paid : adminToday;
+    const target = addMonths(base, months);
+    return { base: base, target: target, days: daysBetween(base, target) };
+}
 function renderAdmin() {
     const list = el('adminList');
     if (!adminOffices.length) { list.innerHTML = '<p class="empty-note">لسه مفيش مكاتب. اكتب اسم مكتب واضغط «اعمل كود مكتب».</p>'; return; }
@@ -1725,6 +1744,9 @@ function renderAdmin() {
         buttons.push(`<button type="button" data-toggle="${esc(o.id)}" data-active="${o.active === true ? '1' : '0'}">${o.active === true ? 'اقفل المكتب' : 'افتح المكتب'}</button>`);
         buttons.push(`<button type="button" data-extend="${esc(o.id)}" data-days="14">+١٤ يوم</button>`);
         buttons.push(`<button type="button" data-extend="${esc(o.id)}" data-days="30">+٣٠ يوم</button>`);
+        buttons.push(`<button type="button" data-months="${esc(o.id)}" data-m="3">+٣ شهور</button>`);
+        buttons.push(`<button type="button" data-months="${esc(o.id)}" data-m="6">+٦ شهور</button>`);
+        buttons.push(`<button type="button" data-months="${esc(o.id)}" data-m="12">+سنة</button>`);
         if (!o.is_mine) buttons.push(`<button type="button" data-del="${esc(o.id)}" data-name="${esc(o.name || '')}">امسح المكتب</button>`);
         return `<div class="quote-row" data-office="${esc(o.id)}"><span class="meta"><span class="who">${esc(o.name || 'بدون اسم')}${o.is_mine ? ' (مكتبك)' : ''}</span>`
             + `<span class="when">${esc(st.label)} · ${esc(String(o.quote_count || 0))} عرض</span>`
@@ -1794,6 +1816,22 @@ el('adminList').addEventListener('click', async (e) => {
         if (!confirm('ده هيمسح المكتب وكل عروضه، مش بيرجع. متأكد؟')) return;
         const done = await adminCall('office_admin_delete', { p_office_id: btn.dataset.del }, 'المكتب اتمسح هو وكل عروضه.');
         if (done) { el('newOfficeResult').hidden = true; }
+        return;
+    }
+    if (btn.dataset.months) {
+        const months = Number(btn.dataset.m) || 3;
+        const office = adminOffices.find((x) => x.id === btn.dataset.months);
+        const calc = monthsFromBase(office, months);
+        if (!calc.target || calc.days < 1) {
+            el('adminStatus').className = 'status error';
+            el('adminStatus').textContent = 'مش قادر أحسب التاريخ. جرّب تاني.';
+            return;
+        }
+        const data = await adminCall('office_admin_extend', { p_office_id: btn.dataset.months, p_days: calc.days }, '');
+        if (data && data.paid_until) {
+            el('adminStatus').className = 'status';
+            el('adminStatus').textContent = 'اتمدد لحد ' + fmtDate(data.paid_until) + '، ورجع شغال.';
+        }
         return;
     }
     if (btn.dataset.extend) {
