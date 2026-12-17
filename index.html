@@ -4662,5 +4662,181 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
 })();
 
 </script>
+<style>/* المرحلة ١٢: حالة الاشتراك */
+.sub-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.sub-badge{border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px}
+.sub-ok{background:#e4f6ec;color:#1c7a4b}
+.sub-soon{background:#fbf1dc;color:#8a6416}
+.sub-bad{background:#fdeaea;color:#a32626}
+.sub-plan{font-weight:700;color:#0e1f36}
+.sub-note{margin:4px 0 10px;font-size:13.5px;color:#5a6b80;line-height:1.8}
+.sub-rows{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.sub-row{border:1px solid #e4ebf3;border-radius:12px;padding:9px 11px;font-size:13px;color:#5a6b80;display:flex;flex-direction:column;gap:4px}
+.sub-row b{color:#0e1f36;font-size:15px}
+.sub-bar{height:8px;border-radius:99px;background:#eef2f7;overflow:hidden;margin:2px 0 10px}
+.sub-bar i{display:block;height:100%;background:#c6a03e}
+.sub-btn{display:inline-block;padding:10px 16px;border-radius:10px;background:#c6a03e;color:#20180a;font-weight:700;text-decoration:none}
+.sub-banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:12px;font-size:13.5px;font-weight:600;margin:0 0 10px}
+.sub-banner.warn{background:#fbf1dc;color:#8a6416}
+.sub-banner.bad{background:#fdeaea;color:#a32626}
+.sub-banner a{color:inherit;font-weight:700;text-decoration:underline}
+@media (max-width:720px){.sub-rows{grid-template-columns:1fr}}
+</style>
+<script>
+/* المرحلة ١٢: حالة الاشتراك (المدة المتبقية، الحالة، التجديد) */
+(function () {
+    'use strict';
+    var DATA = null;
+    var inFlight = false;
+
+    function byId(id) { return document.getElementById(id); }
+    function esc2(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+    function num2(v) { try { return num(v); } catch (e) { return String(v); } }
+    function money(v) { return v == null || v === '' ? '' : num2(v) + ' جنيه'; }
+
+    var LABEL = { ok: 'نشط', soon: 'قرب ينتهي', expired: 'منتهي', stopped: 'موقوف', open: 'مفتوح' };
+    var CLS = { ok: 'sub-ok', soon: 'sub-soon', expired: 'sub-bad', stopped: 'sub-bad', open: 'sub-ok' };
+
+    function days(d) {
+        var v = Number(d.days_left);
+        return isFinite(v) ? v : null;
+    }
+    function fmtDate(v) {
+        if (!v) return 'مفتوح';
+        var m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);
+        return m ? (m[3] + '/' + m[2] + '/' + m[1]) : String(v);
+    }
+    function stateText(d) {
+        var n = days(d);
+        if (d.state === 'expired') return 'الاشتراك انتهى. العروض المحفوظة عندك موجودة زي ما هي، بس الحفظ على السيرفر واقف لحد التجديد.';
+        if (d.state === 'stopped') return 'المكتب موقوف من صاحب الأداة. كلمه عشان ترجع تشتغل.';
+        if (d.state === 'open') return 'الاشتراك مفتوح من غير تاريخ انتهاء.';
+        if (n == null) return 'بيانات الاشتراك مش ظاهرة دلوقتي. اضغط تحديث وجرب تاني.';
+        if (d.state === 'soon') return 'باقي ' + num2(n) + ' يوم على آخر يوم في الاشتراك. جدد قبل ما يقف الحفظ على السيرفر.';
+        return 'الاشتراك شغال، باقي ' + num2(n) + ' يوم.';
+    }
+
+    function waLink(d) {
+        if (!d.support_phone) return '';
+        var msg = 'عايز أجدّد اشتراك مكتب ' + (d.office || '') + ' على أداة عروض الأسعار'
+            + (d.plan_name ? ' (باقة ' + d.plan_name + ')' : '') + '.';
+        return 'https://wa.me/' + String(d.support_phone).replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(msg);
+    }
+
+    function buildPanel(d) {
+        var box = byId('subPanel');
+        if (!box) {
+            var pane = document.querySelector('[data-pane="dashboard"]');
+            if (!pane) return;
+            box = document.createElement('section');
+            box.className = 'panel';
+            box.id = 'subPanel';
+            var hero = pane.querySelector('.hero');
+            if (hero && hero.nextSibling) pane.insertBefore(box, hero.nextSibling);
+            else pane.insertBefore(box, pane.firstChild);
+        }
+        var used = d.this_month || 0;
+        var max = d.max_quotes;
+        var pct = max ? Math.min(100, Math.round((used / max) * 100)) : 0;
+        var link = waLink(d);
+        box.innerHTML = '<h2>الاشتراك</h2>'
+            + '<div class="sub-head"><span class="sub-badge ' + (CLS[d.state] || 'sub-ok') + '">' + esc2(LABEL[d.state] || d.state) + '</span>'
+            + '<span class="sub-plan">' + esc2(d.plan_name || 'من غير باقة') + (d.plan_price ? ' · ' + esc2(money(d.plan_price)) : '') + (d.plan_months ? ' · ' + num2(d.plan_months) + ' شهر' : '') + '</span></div>'
+            + '<p class="sub-note">' + esc2(stateText(d)) + '</p>'
+            + '<div class="sub-rows">'
+            + '<div class="sub-row"><span>الاشتراك لحد</span><b>' + esc2(fmtDate(d.paid_until)) + '</b></div>'
+            + '<div class="sub-row"><span>الباقي</span><b>' + (days(d) == null ? '—' : (days(d) < 0 ? 'خلص من ' + num2(-days(d)) + ' يوم' : num2(days(d)) + ' يوم')) + '</b></div>'
+            + '<div class="sub-row"><span>عروض الشهر</span><b>' + num2(used) + (max ? ' من ' + num2(max) : ' (مفتوح)') + '</b></div>'
+            + '</div>'
+            + (max ? '<div class="sub-bar"><i style="width:' + pct + '%"></i></div>' : '')
+            + '<div class="actions">'
+            + (link ? '<a class="sub-btn" href="' + esc2(link) + '" target="_blank" rel="noopener">جدّد الاشتراك على واتساب</a>' : '<span class="sub-note">للتجديد كلم صاحب الأداة على الرقم اللي وصلك منه.</span>')
+            + '</div>';
+    }
+
+    // يشيل الصفوف القديمة المكررة من كارت «حالة الحساب» ويسيب المكتب والإيميل والأزرار
+    function tidyAccount() {
+        var acc = byId('dashAccount');
+        if (!acc) return;
+        var line = byId('myPlanLine');
+        if (line) line.remove();
+        Array.prototype.slice.call(acc.querySelectorAll('.plan-row')).forEach(function (row) {
+            var k = row.firstElementChild ? String(row.firstElementChild.textContent || '').trim() : '';
+            if (k === 'الاشتراك لحد' || k === 'الباقي' || k === 'الباقة') row.remove();
+        });
+    }
+
+    function syncNav(d) {
+        var nav = byId('navPlan');
+        if (!nav) return;
+        var n = days(d);
+        if (d.state === 'open' || n == null) nav.innerHTML = 'الاشتراك: <b>مفتوح</b>';
+        else if (n > 0) nav.innerHTML = 'باقي <b>' + num2(n) + ' يوم</b>';
+        else nav.innerHTML = '<b>الاشتراك خلص</b>';
+    }
+
+    function buildBanner(d) {
+        var app = byId('app');
+        if (!app) return;
+        var bar = byId('subBanner');
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'subBanner';
+            var host = app.querySelector('.flash') || app;
+            if (host && host.parentNode) host.parentNode.insertBefore(bar, host.nextSibling);
+            else app.insertBefore(bar, app.firstChild);
+        }
+        if (d.state === 'soon' || d.state === 'expired' || d.state === 'stopped') {
+            var link = waLink(d);
+            bar.className = 'sub-banner ' + (d.state === 'soon' ? 'warn' : 'bad');
+            bar.innerHTML = '<span>' + esc2(d.state === 'soon' ? ('باقي ' + num2(days(d) || 0) + ' يوم على انتهاء الاشتراك.') : (d.state === 'expired' ? 'الاشتراك انتهى — الحفظ على السيرفر واقف لحد التجديد.' : 'المكتب موقوف.')) + '</span>'
+                + (link ? '<a href="' + esc2(link) + '" target="_blank" rel="noopener">جدّد</a>' : '');
+            bar.hidden = false;
+        } else {
+            bar.hidden = true;
+        }
+    }
+
+    async function load() {
+        if (inFlight) return;
+        var app = byId('app');
+        if (!app || app.hidden) return;
+        var uid = null;
+        try { uid = session && session.user ? session.user.id : null; } catch (e) { uid = null; }
+        var inCode = false;
+        try { inCode = !!codeMode; } catch (e) { inCode = false; }
+        if (!uid && !inCode) return;
+        inFlight = true;
+        var res = null;
+        try { res = await sb.rpc('office_subscription'); } catch (e) { res = null; }
+        inFlight = false;
+        if (!res || !res.data || !res.data.ok) return;
+        DATA = res.data;
+        buildPanel(DATA);
+        buildBanner(DATA);
+        syncNav(DATA);
+        tidyAccount();
+    }
+
+    function watchAccount() {
+        var acc = byId('dashAccount');
+        if (!acc) { setTimeout(watchAccount, 1500); return; }
+        new MutationObserver(function () { if (DATA) tidyAccount(); }).observe(acc, { childList: true });
+    }
+    watchAccount();
+
+    var app = byId('app');
+    if (app) {
+        new MutationObserver(function () { if (!app.hidden) setTimeout(load, 700); }).observe(app, { attributes: true, attributeFilter: ['hidden'] });
+        if (!app.hidden) setTimeout(load, 700);
+    }
+    document.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target.closest('[data-goto="dashboard"], [data-nav="dashboard"]') : null;
+        if (t) setTimeout(load, 400);
+    }, true);
+    setTimeout(load, 4000);
+})();
+
+</script>
 </body>
 </html>
