@@ -1,53 +1,306 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="googlebot" content="noindex, nofollow, noarchive"><title>مكتب التشطيب | عرض سعر</title><style>
-:root{color-scheme:light;--ink:#192c29;--muted:#52625d;--teal:#145a4c;--surface:#fff;--wash:#edf6f1;--line:#dce5df}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f5f6f2;color:var(--ink);font:16px/1.7 Arial,sans-serif}main{max-width:960px;margin:auto;padding:24px 16px 42px}header{padding:10px 0 19px}h1{font-size:clamp(29px,5vw,42px);margin:.12em 0 .18em;line-height:1.3}h2{font-size:19px;margin:0 0 12px}p{margin:.2em 0;color:var(--muted)}.eyebrow{color:var(--teal);font-size:14px;font-weight:700}.panel{padding:clamp(14px,3.5vw,24px);background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:12px 0}.grid,.line{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.line{padding:13px 0;border-bottom:1px solid var(--line)}.line:first-child{padding-top:0}.line-description{grid-column:1/-1}.line-top{grid-column:1/-1;margin:0;display:flex;align-items:center;justify-content:space-between;font-weight:700}.line-top button{min-height:44px}.field{display:grid;gap:3px;font-size:14px;color:var(--muted);min-width:0}input,select,textarea,button{font:inherit;color:var(--ink)}input:not([type=file]),select,textarea{width:100%;padding:7px 9px;min-height:44px;border-radius:7px;border:1px solid #c5d1ca;background:white}textarea{resize:vertical}button{min-height:44px;padding:7px 15px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-weight:700}button:disabled{opacity:.55;cursor:default}.primary{background:var(--teal);border-color:var(--teal);color:white}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-block:13px 0}.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo-slot{background:#f4f7f4;padding:10px;border-radius:8px;min-width:0}.photo-slot img{display:block;width:100%;aspect-ratio:4/3;height:auto;object-fit:cover;background:#e7ece8;border-radius:6px;margin-block:5px}.photo-slot input{display:none}.photo-slot .pick{display:block;width:100%;margin-top:4px;font-size:13px;min-height:40px}.photo-slot button{font-size:13px;margin-top:5px}.total{background:var(--wash);padding:8px 12px;border-radius:7px;color:var(--teal);font-weight:700}.status{font-size:14px;margin-block:8px;min-height:24px}.small{font-size:13px;margin-block:8px}.error{color:#9c2424}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}@media(max-width:420px){.grid{grid-template-columns:1fr}.photos{gap:6px}.photo-slot{padding:7px}.line{gap:8px}}@media(min-width:780px){.line{grid-template-columns:2.5fr 1.1fr 1fr 1.2fr}.line-description{grid-column:auto}.photos{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.restored{background:var(--wash);border:1px solid #bcd8cc;border-radius:10px;padding:9px 12px;font-size:14px;color:var(--teal);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-block:4px 0}.restored[hidden]{display:none}.restored button{min-height:36px;font-size:13px;padding:4px 12px}.quote-list{display:grid;gap:8px}.quote-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fbfcfa}.quote-row .meta{display:grid;gap:1px;min-width:0}.quote-row .who{font-weight:700;overflow-wrap:anywhere}.quote-row .when{font-size:13px;color:var(--muted)}.quote-row .row-actions{display:flex;gap:6px}.quote-row button{min-height:38px;font-size:13px;padding:5px 12px}.quote-row .danger{color:#9c2424}.empty-note{font-size:14px;color:var(--muted);margin:0}.empty-note[hidden]{display:none}
-details.panel>summary{cursor:pointer;font-weight:700;font-size:19px;line-height:1.35;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;color:var(--ink)}
-details.panel>summary::-webkit-details-marker{display:none}
-details.panel>summary::after{content:'+';font-size:24px;line-height:1;color:var(--teal);flex:none}
-details.panel[open]>summary::after{content:'–'}
-details.panel[open]>summary{margin-bottom:12px}
-.hint{font-size:14px;color:var(--muted);margin-block:6px}
-.hint.warn{background:#fff8e6;border:1px solid #f0dfae;color:#6b5312;border-radius:9px;padding:9px 12px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-block:8px}
-.chip{min-height:42px;font-size:14px;padding:6px 13px;border-radius:999px;background:var(--wash);border:1px solid #bcd8cc;color:var(--teal);font-weight:700}
-.calc{font-size:13px;color:var(--muted);grid-column:1/-1;margin:0}
-.room,.price-row{border:1px solid var(--line);border-radius:10px;padding:11px;margin-block:10px;background:#fbfcfa}
-.room .grid,.price-row .grid{margin-block:6px 0}
-.logo-row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-block:8px}
-.logo-box{flex:0 0 138px;display:grid;gap:6px}
-.logo-box img{width:138px;height:100px;object-fit:contain;background:#f4f7f4;border:1px solid var(--line);border-radius:8px;padding:6px}
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="googlebot" content="noindex, nofollow, noarchive"><title>عروض | برنامج عروض أسعار التشطيب</title><meta name="theme-color" content="#0e1f36"><meta name="description" content="برنامج عروض أسعار لمكاتب التشطيب والديكور: بنود وحصر كميات وصور وعرض PDF جاهز للعميل."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><style>:root{
+  color-scheme:light;
+  --ink:#101b2b;--muted:#5c6b7e;
+  --navy:#0e1f36;--navy-2:#16304f;--navy-3:#0a1728;
+  --gold:#c8a24a;--gold-2:#e9d9a6;--gold-3:#fbf5e6;--gold-ink:#7d6220;
+  --surface:#fff;--bg:#f3f5f9;--line:#e3e8f0;--line-2:#eef1f6;
+  --teal:#145a4c;--wash:#edf6f1;
+  --radius:16px;--radius-sm:10px;
+  --shadow:0 1px 2px rgba(16,27,43,.05),0 10px 30px -22px rgba(16,27,43,.45);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Cairo","Segoe UI",Tahoma,Arial,sans-serif}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(21px,2.2vw,26px);font-weight:800;line-height:1.45}
+h2{font-size:17px;font-weight:800;line-height:1.45}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--gold-ink)}
+.small{font-size:13px;color:var(--muted);margin-block:6px}
+.hint{font-size:13.5px;color:var(--muted);margin-block:8px}
+.hint.warn{background:var(--gold-3);border:1px solid #ecd9a8;color:#6b5312;border-radius:12px;padding:10px 12px}
+.status{font-size:14px;margin-block:6px;color:var(--navy-2)}
+.status.error{color:#a02020}
+.empty-note{font-size:14px;color:var(--muted);margin:0}
+
+/* ---------- دخول المكتب ---------- */
+#gate,#codeFail{max-width:470px;margin:0 auto;padding:clamp(24px,11vh,110px) 16px 48px}
+.authcard{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:22px;padding:clamp(20px,5vw,30px);box-shadow:0 30px 70px -50px rgba(14,31,54,.7)}
+.authbrand{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.authbrand .mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(140deg,var(--navy),var(--navy-2));color:var(--gold-2);display:grid;place-items:center;font-weight:800;font-size:21px;border:1px solid rgba(200,162,74,.35);flex:none}
+.authbrand strong{display:block;font-size:17px;line-height:1.3}
+.authbrand span{display:block;font-size:12.5px;color:var(--muted)}
+#gate h1,#codeFail h1{margin-bottom:6px}
+#gate .panel,#codeFail .panel{box-shadow:none;margin-top:16px;background:#fbfcfe}
+#gate .grid,#codeFail .grid{grid-template-columns:1fr}
+#gate .actions,#codeFail .actions{display:grid;grid-template-columns:1fr;gap:8px;margin-block:14px 0}
+#gate .actions button,#codeFail .actions button{width:100%}
+
+/* ---------- هيكل البرنامج ---------- */
+#app{min-height:100vh}
+.shell{display:grid;grid-template-columns:262px minmax(0,1fr);min-height:100vh}
+.sidenav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;background:linear-gradient(175deg,#0e1f36 0%,#0a1728 55%,#0c1a2c 100%);color:#dbe5f1;padding:18px 12px 14px;display:flex;flex-direction:column;gap:4px}
+.navbrand{display:flex;align-items:center;gap:10px;padding:4px 6px 14px;border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:10px}
+.navbrand .mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:17px;color:#0e1f36;background:linear-gradient(140deg,#eedfa9,#c8a24a);flex:none}
+.navbrand .nm{min-width:0}
+.navbrand .nm b{display:block;font-size:14.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navbrand .nm span{display:block;font-size:11.5px;color:#93a6bf}
+.navlist{display:flex;flex-direction:column;gap:2px}
+.navbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:9px 11px;border:0;border-inline-start:3px solid transparent;border-radius:10px;background:transparent;color:#b9c8db;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;text-align:start}
+.navbtn svg{flex:none;opacity:.9}
+.navbtn:hover{background:rgba(255,255,255,.07);color:#fff}
+.navbtn[aria-current="page"]{background:linear-gradient(90deg,rgba(200,162,74,.22),rgba(200,162,74,.03));color:#fff;border-inline-start-color:var(--gold)}
+.navfoot{margin-top:auto;padding:12px 8px 2px;border-top:1px solid rgba(255,255,255,.09);font-size:12px;color:#93a6bf}
+.navfoot b{color:var(--gold-2);font-weight:700}
+.content{min-width:0;display:flex;flex-direction:column;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.95);backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--line);padding:12px clamp(14px,2.4vw,28px);display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.tb-title{display:grid;gap:1px;min-width:0}
+.tb-account{margin:0;font-size:12.5px;color:var(--muted)}
+.flash{padding:0 clamp(14px,2.4vw,28px)}
+.flash .status:empty{display:none}
+.panes{width:100%;max-width:1240px;margin:0 auto;padding:18px clamp(14px,2.4vw,28px) 64px}
+.pane{display:block}
+
+/* ---------- ألواح ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(14px,2.2vw,22px);box-shadow:var(--shadow);margin:0 0 16px}
+.panel>h2{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.panel>h2::before{content:"";width:4px;height:18px;border-radius:3px;background:linear-gradient(180deg,var(--gold),#a8842f);flex:none}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.field{display:grid;gap:5px;font-size:13px;font-weight:700;color:var(--muted);min-width:0}
+input,select,textarea{font:inherit;font-size:15px;color:var(--ink);width:100%;min-height:46px;padding:9px 12px;border:1px solid #cfd9e6;border-radius:var(--radius-sm);background:#fff;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:96px;line-height:1.65}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,162,74,.18)}
+input[type=file]{display:none}
+input[readonly]{background:#f6f8fb;color:var(--muted)}
+input[type=color]{padding:4px;height:46px;cursor:pointer;width:104px}
+button{font:inherit;font-weight:700;min-height:44px;padding:9px 16px;border-radius:var(--radius-sm);border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{background:#f8fafc;border-color:#ccd7e4}
+button:disabled{opacity:.55;cursor:default}
+.primary{background:linear-gradient(180deg,#1a3a60,#0e1f36);border-color:#0e1f36;color:#fff}
+.primary:hover{background:linear-gradient(180deg,#20456f,#122740);border-color:#122740}
+.gold{background:linear-gradient(180deg,#e0c073,#c8a24a);border-color:#b8933c;color:#221a08}
+.gold:hover{background:linear-gradient(180deg,#e8cb85,#cfaa52);border-color:#b8933c}
+.danger{color:#a02a2a}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-block:14px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-block:10px}
+.chip{min-height:42px;font-size:13.5px;padding:6px 14px;border-radius:999px;background:#fff;border:1px solid #d7e0ec;color:var(--navy-2);font-weight:700}
+.chip:hover{background:var(--gold-3);border-color:var(--gold-2)}
+
+/* ---------- لوحة التحكم ---------- */
+.hero{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#0e1f36,#16304f 58%,#1b3b60);color:#fff;border-radius:20px;padding:clamp(18px,2.6vw,28px);margin-bottom:16px;box-shadow:0 24px 60px -46px rgba(14,31,54,.95)}
+.hero .eyebrow{color:var(--gold-2)}
+.hero h2{font-size:clamp(19px,2.2vw,24px);color:#fff}
+.hero p{color:#c3d2e6;font-size:13.5px;margin-top:4px}
+.hero .actions{margin:0}
+.hero .actions button{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);color:#fff}
+.hero .actions button:hover{background:rgba(255,255,255,.16)}
+.hero .actions .gold{background:linear-gradient(180deg,#e6cb80,#c8a24a);border-color:#c8a24a;color:#221a08}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.stat .k{font-size:12.5px;font-weight:800;color:var(--muted)}
+.stat .v{font-size:21px;font-weight:800;color:var(--navy);line-height:1.35;margin-top:2px}
+.stat .n{font-size:12.5px;color:var(--muted)}
+.dash-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}
+.plan-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-2);font-size:14px}
+.plan-row:last-child{border-bottom:0}
+.plan-row span:first-child{color:var(--muted)}
+.plan-row span:last-child{font-weight:700}
+
+/* ---------- قوائم ---------- */
+.quote-list{display:grid;gap:8px}
+.quote-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.quote-row:hover{border-color:#d3ddec;background:#fcfdff}
+.quote-row .meta{display:grid;gap:2px;min-width:0}
+.quote-row .who{font-weight:800;overflow-wrap:anywhere}
+.quote-row .when{font-size:13px;color:var(--muted)}
+.quote-row .row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.quote-row button{min-height:38px;font-size:13px;padding:5px 12px}
+
+/* ---------- بنود العرض ---------- */
+.line{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 0;border-bottom:1px solid var(--line-2)}
+.line:last-child{border-bottom:0}
+.line-description{grid-column:1/-1}
+.line-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:13.5px;color:var(--muted)}
+.line-top button{min-height:38px;font-size:13px;padding:4px 12px}
+.totalbox{background:linear-gradient(180deg,#f8fafc,#f1f4f9);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-block:16px 0;display:grid;gap:4px}
+.totalbox .total{font-size:19px;font-weight:800;color:var(--navy)}
+.totalbox .margin{font-size:13.5px;color:var(--muted)}
+.calc{font-size:13px;color:var(--muted);grid-column:1/-1}
+.room,.price-row{border:1px solid var(--line);border-radius:12px;padding:12px;margin-block:10px;background:#fcfdff}
+.room .grid,.price-row .grid{margin-block:8px 0}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.bar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.bar-total{font-size:14px;font-weight:800;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+.bar-total:empty{display:none}
+
+/* ---------- صور ---------- */
+.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.photo-slot{background:#f7f9fc;border:1px dashed #d7e0ec;border-radius:12px;padding:10px;min-width:0}
+.photo-slot img{display:block;width:100%;aspect-ratio:4/3;height:auto;object-fit:cover;background:#eef2f7;border-radius:9px;margin-block:6px}
+.photo-slot input{display:none}
+.photo-slot .pick{display:block;width:100%;margin-top:4px;font-size:13px;min-height:40px}
+.photo-slot button{font-size:13px;margin-top:6px}
+.photo-slot .field{font-size:12.5px}
+
+/* ---------- هوية المكتب ---------- */
+.logo-row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-block:10px}
+.logo-box{flex:0 0 150px;display:grid;gap:8px}
+.logo-box img{width:150px;height:110px;object-fit:contain;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:8px}
 .logo-box img[hidden]{display:none}
 .logo-box input{display:none}
-.swatch-wrap{flex:1 1 190px;min-width:0}
-.swatch{width:40px;height:40px;min-height:40px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0;flex:none}
-.swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
-input[type=color]{padding:3px;height:44px}
-.totalbox{background:var(--wash);border-radius:9px;padding:10px 12px;margin-block:12px 0;display:grid;gap:3px}
-.totalbox .total{background:none;padding:0;font-size:17px;color:var(--teal)}
-.totalbox .margin{font-size:14px;color:var(--muted);margin:0}#gate{max-width:430px;margin:0 auto;padding:22px 14px 40px}#gate header{padding:0 0 12px}#gate h1{font-size:clamp(25px,6vw,33px)}#gate .panel{padding:16px}#gate .actions{display:grid;grid-template-columns:1fr;gap:8px;margin-block:14px 0}#gate .actions button{width:100%}#gate .status{min-height:22px}
-.field input[readonly]{background:#f1f5f1;color:var(--muted)}
-@media(min-width:780px){.line{grid-template-columns:2.4fr 1fr 1fr 1.15fr 1.15fr}}
-@media(max-width:420px){.grid.tight{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.tight .field{font-size:13px}}
+.swatch-wrap{flex:1 1 220px;min-width:0}
+.swatch{width:38px;height:38px;min-height:38px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0;flex:none}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--navy)}
+.restored{background:var(--gold-3);border:1px solid #ecd9a8;border-radius:12px;padding:10px 12px;font-size:13.5px;color:#6b5312;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-block:10px 0}
+.restored[hidden]{display:none}
+.restored button{min-height:36px;font-size:13px;padding:4px 12px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
-@media(min-width:1280px){
-main{max-width:1200px;padding:26px 34px 64px}
-#app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 20px;align-items:start}
-#app>header{grid-column:1/-1;padding:0 0 6px}
-#app>.panel,#app>details.panel{margin:0}
-#adminPanel,#brandPanel,#itemsPanel,#exportPanel{grid-column:1/-1}
-.line{grid-template-columns:2.8fr .9fr 1fr 1.2fr 1.2fr;gap:14px}
-.room .grid,.price-row .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-.quote-row .meta{flex:1 1 340px}
-.totalbox{display:flex;justify-content:space-between;align-items:baseline;gap:18px;flex-wrap:wrap}
-.totalbox .total{font-size:19px}
-.hint,.small{max-width:80ch}
-#app h2{font-size:20px}
-#codeFail{max-width:560px;margin:0 auto}
+/* ---------- عروض عريضة ---------- */
+@media(min-width:1100px){
+  .line{grid-template-columns:2.4fr 1fr 1fr 1.15fr 1.15fr;align-items:end}
+  .price-row{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr 1fr;gap:10px;align-items:end}
+  .price-row .line-top,.price-row .calc,.price-row .actions{grid-column:1/-1}
+  .price-row .grid.tight{display:contents}
+  .price-row .actions{margin:0}
+  .room .grid.tight{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .line-description{grid-column:auto}
+  .photos{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-</style><main><div id="gate" hidden><header><div class="eyebrow">أداة لمكاتب التشطيب</div><h1>عرض سعر للعميل</h1><p>ادخل بحساب المكتب، وعروضك تتخزن على السيرفر وتفضل معاك على أي موبايل تدخل بيه.</p></header><section class="panel"><div class="grid" id="gateFields"><label class="field">الإيميل<input id="authEmail" type="email" dir="ltr" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"></label><label class="field">كلمة السر<input id="authPassword" type="password" dir="ltr" autocomplete="current-password"></label><label class="field" id="authNameWrap" hidden>اسم المكتب<input id="authName" autocomplete="organization"></label></div><div class="actions"><button type="button" class="primary" id="authGo">دخول</button><button type="button" id="authMode">عندي كود مكتب</button></div><div class="grid" id="claimFields" hidden><label class="field">كود المكتب<input id="claimCode" dir="ltr" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="XXXXX-XXXXX"></label><label class="field">إيميل المكتب<input id="claimEmail" type="email" dir="ltr" inputmode="email" autocomplete="email" spellcheck="false"></label><label class="field">كلمة سر جديدة<input id="claimPassword" type="password" dir="ltr" autocomplete="new-password"></label></div><div class="actions" id="claimActions" hidden><button type="button" class="primary" id="claimGo">افتح مكتبي</button></div><p class="status" id="authStatus" role="status"></p><p class="small" id="authHint" hidden></p></section></div><div id="codeFail" hidden><header><div class="eyebrow">أداة لمكاتب التشطيب</div><h1>لينك المكتب</h1></header><section class="panel"><p class="status error" id="codeFailText" role="status"></p><p class="small" id="codeFailHint"></p><div class="actions"><button type="button" id="codeFailRetry">جرّب اللينك تاني</button><button type="button" id="codeFailAccount">دخول بحساب المكتب</button></div></section></div><div id="app" hidden><header><div class="eyebrow">أداة لمكاتب التشطيب</div><h1>عرض سعر للعميل</h1><p>جهّز التسعير والصور في ملف PDF واحد، واحفظه وابعته للعميل على واتساب.</p><div class="actions"><button type="button" class="primary" id="save">احفظ العرض في القائمة</button><button type="button" id="example">املأ مثال بالصور</button><button type="button" id="reset">ابدأ عرض جديد</button><button type="button" id="signOut">خروج من الحساب</button></div><p class="small" id="accountLine"></p><p class="restored" id="restored" hidden></p><p class="status" id="topStatus" role="status"></p></header>
-<details class="panel" id="adminPanel" hidden><summary>المكاتب واللينكات</summary><p class="hint warn">الكود بيفتح للمكتب مرة واحدة بس. بعد كده المكتب بيعمل حسابه بإيميله وكلمة سر، وهو اللي بيشوف عروضه لوحده. انت مش بتشوف عروض أي مكتب عميل، ومفيش حاجة هنا بتفتحلك شغلهم.</p><p class="hint">التجربة ١٤ يوم وبتدأ أول ما المكتب يعمل حسابه بكودك. لو قفلت مكتب، التطبيق بيقف للمكتب ده، لكن العروض اللي اتحفظت بتفضل في قاعدة البيانات زي ما هي، وترجع تاني أول ما تفتحه أو تمدده.</p><div class="grid"><label class="field">اسم مكتب جديد<input id="newOfficeName" autocomplete="organization" placeholder="مثال: مكتب النور للتشطيبات"></label></div><div class="actions"><button type="button" class="primary" id="newOfficeGo">اعمل كود مكتب</button></div><div id="newOfficeResult" hidden><label class="field">كود المكتب<input id="newOfficeLink" readonly dir="ltr"></label><p class="small" id="newOfficeResultName"></p><div class="actions"><button type="button" id="copyOfficeLink">انسخ اللينك</button><button type="button" id="waOfficeLink">ابعت على واتساب</button></div></div><p class="status" id="adminStatus" role="status"></p><div class="quote-list" id="adminList"></div><p class="hint">كود المكتب بيظهر مرة واحدة وقت إنشائه: انسخه أو ابعته على واتساب. بعد ما المكتب يدخل، الكود بيقف شغال وبيتقفل الباب على أي حد تاني.</p></details><section class="panel" id="quotesPanel"><h2>العروض المحفوظة</h2><div class="quote-list" id="quoteList"></div><p class="empty-note" id="quoteEmpty">لسه مفيش عروض محفوظة. كمّل العرض واضغط «احفظ العرض في القائمة».</p></section>
+@media(max-width:520px){
+  .grid{grid-template-columns:1fr}
+  .photos{gap:7px}
+  .photo-slot{padding:8px}
+  .hero{padding:16px}
+}
+
+/* ---------- تابلت وموبايل ---------- */
+@media(min-width:900px) and (max-width:1180px){
+  .shell{grid-template-columns:224px minmax(0,1fr)}
+  .navbtn{font-size:14px}
+}
+@media(max-width:899px){
+  .shell{grid-template-columns:1fr}
+  .sidenav{position:sticky;top:0;z-index:40;height:auto;flex-direction:row;align-items:center;gap:4px;padding:8px 10px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .sidenav::-webkit-scrollbar{display:none}
+  .navbrand{border:0;padding:0 2px 0 0;margin:0;flex:none}
+  .navbrand .nm{display:none}
+  .navbrand .mark{width:34px;height:34px;border-radius:10px;font-size:15px}
+  .navlist{flex-direction:row;gap:4px}
+  .navbtn{width:auto;white-space:nowrap;padding:8px 12px;font-size:13.5px;min-height:40px;border-inline-start:0;border-bottom:3px solid transparent;border-radius:9px}
+  .navbtn[aria-current="page"]{border-bottom-color:var(--gold);background:rgba(200,162,74,.18)}
+  .navbtn svg{display:none}
+  .navfoot{display:none}
+  .topbar{display:none}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stat{padding:12px}
+  .stat .v{font-size:18px}
+  .bar{display:grid;grid-template-columns:1fr;gap:8px}
+  .bar-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .bar-actions .primary{grid-column:1/-1}
+  .bar-total{justify-self:start}
+  .panes{padding:14px 14px 56px}
+  .dash-grid{grid-template-columns:1fr}
+}
+
+</style>
+<main>
+<div id="gate" hidden><div class="authcard"><div class="authbrand"><span class="mark">ع</span><div><strong>عروض</strong><span>برنامج عروض أسعار التشطيبات</span></div></div><h1>دخول المكتب</h1><p class="small">ادخل بحساب مكتبك. عروضك بتتحفظ على السيرفر وتفضل معاك على أي جهاز تدخل بيه.</p><section class="panel"><div class="grid" id="gateFields"><label class="field">الإيميل<input id="authEmail" type="email" dir="ltr" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"></label><label class="field">كلمة السر<input id="authPassword" type="password" dir="ltr" autocomplete="current-password"></label><label class="field" id="authNameWrap" hidden>اسم المكتب<input id="authName" autocomplete="organization"></label></div><div class="actions"><button type="button" class="primary" id="authGo">دخول</button><button type="button" id="authMode">عندي كود مكتب</button></div><div class="grid" id="claimFields" hidden><label class="field">كود المكتب<input id="claimCode" dir="ltr" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="XXXXX-XXXXX"></label><label class="field">إيميل المكتب<input id="claimEmail" type="email" dir="ltr" inputmode="email" autocomplete="email" spellcheck="false"></label><label class="field">كلمة سر جديدة<input id="claimPassword" type="password" dir="ltr" autocomplete="new-password"></label></div><div class="actions" id="claimActions" hidden><button type="button" class="primary" id="claimGo">افتح مكتبي</button></div><p class="status" id="authStatus" role="status"></p><p class="small" id="authHint" hidden></p></section></div></div>
+<div id="codeFail" hidden><div class="authcard"><div class="authbrand"><span class="mark">ع</span><div><strong>عروض</strong><span>برنامج عروض أسعار التشطيبات</span></div></div><h1>لينك المكتب</h1><section class="panel"><p class="status error" id="codeFailText" role="status"></p><p class="small" id="codeFailHint"></p><div class="actions"><button type="button" id="codeFailRetry">جرّب اللينك تاني</button><button type="button" id="codeFailAccount">دخول بحساب المكتب</button></div></section></div></div>
+<div id="app" hidden>
+ <div class="shell">
+  <aside class="sidenav">
+    <div class="navbrand"><span class="mark" id="navMark">ع</span><div class="nm"><b id="navOffice">مكتبي</b><span>عروض أسعار التشطيب</span></div></div>
+    <nav class="navlist" id="navList" aria-label="أقسام البرنامج">
+        <button type="button" class="navbtn" data-goto="dashboard" aria-current="page"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>لوحة التحكم</span></button>
+        <button type="button" class="navbtn" data-goto="builder"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>عرض جديد</span></button>
+        <button type="button" class="navbtn" data-goto="quotes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l4 4v14H4V3z"/><path d="M8 12h8M8 16h5"/></svg><span>العروض السابقة</span></button>
+        <button type="button" class="navbtn" data-goto="clients"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2"/><path d="M17 11a3 3 0 1 0 0-6"/><path d="M18 14.5c2 .6 3 2 3 4"/></svg><span>العملاء</span></button>
+        <button type="button" class="navbtn" data-goto="prices"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2"/></svg><span>مكتبة البنود</span></button>
+        <button type="button" class="navbtn" data-goto="takeoff"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V7l6-4 6 4v14"/><path d="M15 21V11l6 4v6"/><path d="M7 21v-4h4v4"/></svg><span>حصر الكميات</span></button>
+        <button type="button" class="navbtn" data-goto="settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>إعدادات المكتب</span></button>
+    </nav>
+    <div class="navfoot" id="navPlan">الاشتراك: <b>مفتوح</b></div>
+  </aside>
+  <div class="content">
+    <div class="topbar">
+      <div class="tb-title"><span class="eyebrow" id="tbEyebrow">نظرة عامة</span><h1 id="tbTitle">لوحة التحكم</h1></div>
+      <p class="small tb-account" id="accountLine"></p>
+    </div>
+    <div class="flash"><p class="restored" id="restored" hidden></p><p class="status" id="topStatus" role="status"></p></div>
+    <div class="panes">
+
+      <section class="pane" data-pane="dashboard">
+        <div class="hero">
+          <div><p class="eyebrow">لوحة التحكم</p><h2 id="dashHello">أهلاً</h2><p id="dashSub"></p></div>
+          <div class="actions"><button type="button" class="gold" data-goto="builder">عرض سعر جديد</button><button type="button" data-goto="quotes">العروض السابقة</button></div>
+        </div>
+        <div class="stats" id="dashStats"></div>
+        <div class="dash-grid">
+          <section class="panel"><h2>آخر العروض</h2><div class="quote-list" id="dashRecent"></div><p class="empty-note" id="dashRecentEmpty" hidden>لسه مفيش عروض محفوظة. ابدأ عرض جديد وهوظهر هنا.</p></section>
+          <section class="panel"><h2>حالة الحساب</h2><div id="dashAccount"></div></section>
+        </div>
+      </section>
+
+      <section class="pane" data-pane="builder" hidden>
+        <div class="bar">
+          <div class="bar-actions"><button type="button" class="primary" id="save">احفظ العرض في القائمة</button><button type="button" id="example">املأ مثال بالصور</button><button type="button" id="reset">ابدأ عرض جديد</button></div>
+          <span class="bar-total" id="barTotal"></span>
+        </div>
 <section class="panel" id="fieldsPanel"><h2>بيانات العرض</h2><div class="grid" id="fields"><label class="field">اسم المكتب<input id="office" autocomplete="organization"></label><label class="field">اسم العميل<input id="client"></label><label class="field">رقم الموبايل<input id="phone" inputmode="tel" dir="ltr"></label><label class="field">المشروع أو العنوان<input id="project"></label></div></section>
-<details class="panel" id="brandPanel"><summary>هوية المكتب في ملف الـPDF</summary>
+<section class="panel" id="itemsPanel"><h2>بنود الشغل</h2>
+<p class="hint">ابدأ من قالب جاهز، أو زوّد بنود بنفسك. سعر البيع هو اللي العميل بيشوفه، والتكلفة بتاعتك انت ومش بتظهر في ملف العميل.</p>
+<div class="chips" id="templates"></div>
+<div id="items"></div>
+<div class="actions"><button type="button" id="add">أضف بند</button></div>
+<div class="totalbox"><p class="total" id="total" aria-live="polite"></p><p class="margin" id="marginLine"></p></div>
+<p class="status" id="itemsStatus" role="status"></p>
+</section>
+<section class="panel" id="photosPanel"><h2>صور قبل وبعد من أعمال سابقة</h2><div class="photos" id="photos"></div><p class="small">الصور دي بتظهر في ملف العميل مع الأسعار.</p></section>
+<section class="panel" id="discountPanel"><h2>الخصم والملاحظات</h2><div class="grid"><label class="field">نوع الخصم<select id="discountMode"><option value="none">بدون</option><option value="percent">نسبة مئوية</option><option value="amount">مبلغ بالجنيه</option></select></label><label class="field">قيمة الخصم<input id="discountValue" inputmode="decimal" disabled></label></div><label class="field">ملاحظات للعميل<textarea id="notes" rows="3"></textarea></label></section>
+<section class="panel" id="exportPanel"><h2>صدّر العرض</h2><p class="small">لو عدّلت العرض بعد ما حفظته، نزّل ملف جديد قبل ما تبعته. بيانات العرض بتتحفظ على جهازك، وبتترفع كمان على سيرفر المكتب في حسابك، فتلاقيها على أي موبايل تدخل بيه.</p><div class="actions"><button type="button" class="primary" id="pdf">نزّل ملف PDF</button><button type="button" id="png">نزّل العرض كصورة</button></div><p class="status" id="status" role="status"></p></section>
+      </section>
+
+      <section class="pane" data-pane="quotes" hidden>
+<section class="panel" id="quotesPanel"><h2>العروض المحفوظة</h2><div class="quote-list" id="quoteList"></div><p class="empty-note" id="quoteEmpty">لسه مفيش عروض محفوظة. كمّل العرض واضغط «احفظ العرض في القائمة».</p></section>
+      </section>
+
+      <section class="pane" data-pane="clients" hidden>
+        <section class="panel">
+          <h2>العملاء</h2>
+          <p class="hint">العملاء بيتبنوا لوحدهم من العروض اللي حفظتها. اضغط على أي عميل تفتح آخر عرض ليه.</p>
+          <label class="field">دوّر باسم العميل أو رقم الموبايل<input id="clientSearch" type="search" placeholder="مثال: محمد سامي أو 0100…"></label>
+          <div class="quote-list" id="clientList" style="margin-top:12px"></div>
+          <p class="empty-note" id="clientEmpty" hidden>لسه مفيش عملاء. أول عرض تحفظه بيظهر هنا.</p>
+        </section>
+      </section>
+
+      <section class="pane" data-pane="prices" hidden>
+<section class="panel" id="pricesPanel">
+<h2>قائمة أسعار الخامات والمصنعية</h2>
+<p class="hint warn">الأسعار اللي تحت أمثلة تجريبية بس، مش أسعار السوق. عدّلها بأسعارك انت، وبتتحفظ على جهازك وبتستخدمها في القوالب والحصر.</p>
+<div id="prices"></div>
+<div class="actions"><button type="button" id="addPrice">أضف سعر</button><button type="button" id="seedPrices">رجّع الأمثلة</button></div>
+<p class="status" id="pricesStatus" role="status"></p>
+</section>
+      </section>
+
+      <section class="pane" data-pane="takeoff" hidden>
+<section class="panel" id="takeoffPanel">
+<h2>حصر الكميات من المساحات</h2>
+<p class="hint">اكتب أبعاد كل غرفة، والكميات بتتحسب لوحدها، وتنزّلها بنود في العرض بضغطة.</p>
+<div id="rooms"></div>
+<div class="actions"><button type="button" id="addRoom">أضف غرفة</button></div>
+<div class="grid tight"><label class="field">زيادة الهدر %<input id="waste" inputmode="decimal"></label><label class="field">إجمالي مساحة الأرضيات<input id="floorTotal" readonly></label></div>
+<p class="hint">خصم الفتحات = مجموع مساحة الأبواب والشبابيك في حوائط الغرفة (م²). الدهان = الحوائط بعد الخصم + السقف.</p>
+<div class="chips" id="pushes"><button type="button" class="chip" data-push="floor">أضف الأرضيات</button><button type="button" class="chip" data-push="wall">أضف الحوائط</button><button type="button" class="chip" data-push="paint">أضف الدهانات</button><button type="button" class="chip" data-push="skirt">أضف الوزرة</button></div>
+<p class="status" id="takeoffStatus" role="status"></p>
+</section>
+      </section>
+
+      <section class="pane" data-pane="settings" hidden>
+<section class="panel" id="brandPanel">
+<h2>هوية المكتب في ملف الـPDF</h2>
 <p class="hint">اللوجو واللون وبيانات التواصل والتوقيع، كلهم بيظهروا في ملف العميل.</p>
 <div class="logo-row">
 <div class="logo-box"><img id="logoPreview" alt="لوجو المكتب" hidden><button type="button" class="pick" id="logoPick">ارفع لوجو المكتب</button><input type="file" id="logoInput" accept="image/*"><button type="button" id="logoClear" hidden>امسح اللوجو</button></div>
@@ -62,33 +315,20 @@ main{max-width:1200px;padding:26px 34px 64px}
 <label class="field">مسمّاه<input id="brandTitle"></label>
 </div>
 <p class="status" id="brandStatus" role="status"></p>
-</details>
-<section class="panel" id="itemsPanel"><h2>بنود الشغل</h2>
-<p class="hint">ابدأ من قالب جاهز، أو زوّد بنود بنفسك. سعر البيع هو اللي العميل بيشوفه، والتكلفة بتاعتك انت ومش بتظهر في ملف العميل.</p>
-<div class="chips" id="templates"></div>
-<div id="items"></div>
-<div class="actions"><button type="button" id="add">أضف بند</button></div>
-<div class="totalbox"><p class="total" id="total" aria-live="polite"></p><p class="margin" id="marginLine"></p></div>
-<p class="status" id="itemsStatus" role="status"></p>
 </section>
-<details class="panel" id="takeoffPanel"><summary>حصر الكميات من المساحات</summary>
-<p class="hint">اكتب أبعاد كل غرفة، والكميات بتتحسب لوحدها، وتنزّلها بنود في العرض بضغطة.</p>
-<div id="rooms"></div>
-<div class="actions"><button type="button" id="addRoom">أضف غرفة</button></div>
-<div class="grid tight"><label class="field">زيادة الهدر %<input id="waste" inputmode="decimal"></label><label class="field">إجمالي مساحة الأرضيات<input id="floorTotal" readonly></label></div>
-<p class="hint">خصم الفتحات = مجموع مساحة الأبواب والشبابيك في حوائط الغرفة (م²). الدهان = الحوائط بعد الخصم + السقف.</p>
-<div class="chips" id="pushes"><button type="button" class="chip" data-push="floor">أضف الأرضيات</button><button type="button" class="chip" data-push="wall">أضف الحوائط</button><button type="button" class="chip" data-push="paint">أضف الدهانات</button><button type="button" class="chip" data-push="skirt">أضف الوزرة</button></div>
-<p class="status" id="takeoffStatus" role="status"></p>
-</details>
-<details class="panel" id="pricesPanel"><summary>قائمة أسعار الخامات والمصنعية</summary>
-<p class="hint warn">الأسعار اللي تحت أمثلة تجريبية بس، مش أسعار السوق. عدّلها بأسعارك انت، وبتتحفظ على جهازك وبتستخدمها في القوالب والحصر.</p>
-<div id="prices"></div>
-<div class="actions"><button type="button" id="addPrice">أضف سعر</button><button type="button" id="seedPrices">رجّع الأمثلة</button></div>
-<p class="status" id="pricesStatus" role="status"></p>
-</details>
-<section class="panel" id="photosPanel"><h2>صور قبل وبعد من أعمال سابقة</h2><div class="photos" id="photos"></div><p class="small">الصور دي بتظهر في ملف العميل مع الأسعار.</p></section>
-<section class="panel" id="discountPanel"><h2>الخصم والملاحظات</h2><div class="grid"><label class="field">نوع الخصم<select id="discountMode"><option value="none">بدون</option><option value="percent">نسبة مئوية</option><option value="amount">مبلغ بالجنيه</option></select></label><label class="field">قيمة الخصم<input id="discountValue" inputmode="decimal" disabled></label></div><label class="field">ملاحظات للعميل<textarea id="notes" rows="3"></textarea></label></section>
-<section class="panel" id="exportPanel"><h2>صدّر العرض</h2><p class="small">لو عدّلت العرض بعد ما حفظته، نزّل ملف جديد قبل ما تبعته. بيانات العرض بتتحفظ على جهازك، وبتترفع كمان على سيرفر المكتب في حسابك، فتلاقيها على أي موبايل تدخل بيه.</p><div class="actions"><button type="button" class="primary" id="pdf">نزّل ملف PDF</button><button type="button" id="png">نزّل العرض كصورة</button></div><p class="status" id="status" role="status"></p></section></div>
+<section class="panel" id="adminPanel" hidden>
+<h2>المكاتب واللينكات</h2><p class="hint warn">الكود بيفتح للمكتب مرة واحدة بس. بعد كده المكتب بيعمل حسابه بإيميله وكلمة سر، وهو اللي بيشوف عروضه لوحده. انت مش بتشوف عروض أي مكتب عميل، ومفيش حاجة هنا بتفتحلك شغلهم.</p><p class="hint">التجربة ١٤ يوم وبتدأ أول ما المكتب يعمل حسابه بكودك. لو قفلت مكتب، التطبيق بيقف للمكتب ده، لكن العروض اللي اتحفظت بتفضل في قاعدة البيانات زي ما هي، وترجع تاني أول ما تفتحه أو تمدده.</p><div class="grid"><label class="field">اسم مكتب جديد<input id="newOfficeName" autocomplete="organization" placeholder="مثال: مكتب النور للتشطيبات"></label></div><div class="actions"><button type="button" class="primary" id="newOfficeGo">اعمل كود مكتب</button></div><div id="newOfficeResult" hidden><label class="field">كود المكتب<input id="newOfficeLink" readonly dir="ltr"></label><p class="small" id="newOfficeResultName"></p><div class="actions"><button type="button" id="copyOfficeLink">انسخ اللينك</button><button type="button" id="waOfficeLink">ابعت على واتساب</button></div></div><p class="status" id="adminStatus" role="status"></p><div class="quote-list" id="adminList"></div><p class="hint">كود المكتب بيظهر مرة واحدة وقت إنشائه: انسخه أو ابعته على واتساب. بعد ما المكتب يدخل، الكود بيقف شغال وبيتقفل الباب على أي حد تاني.</p></section>
+        <section class="panel">
+          <h2>الحساب</h2>
+          <p class="hint">العروض بتتحفظ على السيرفر في حساب مكتبك، فبتفضل موجودة لو دخلت من جهاز تاني.</p>
+          <div class="actions"><button type="button" id="signOut">خروج من الحساب</button></div>
+        </section>
+      </section>
+
+    </div>
+  </div>
+ </div>
+</div>
 </main>
 <script src="supabase.js"></script>
 <script>
@@ -1862,4 +2102,220 @@ async function start() {
     await enterApp();
 }
 start();
-</script></html>
+</script>
+<script>
+/* ---------- هيكل البرنامج: الأقسام ولوحة التحكم والعملاء ---------- */
+(function () {
+    'use strict';
+    var LABELS = {
+        dashboard: 'لوحة التحكم', builder: 'عرض جديد', quotes: 'العروض السابقة',
+        clients: 'العملاء', prices: 'مكتبة البنود', takeoff: 'حصر الكميات', settings: 'إعدادات المكتب'
+    };
+    var PANES = Array.prototype.slice.call(document.querySelectorAll('.pane'));
+    var NAV = Array.prototype.slice.call(document.querySelectorAll('.navbtn'));
+    var current = 'dashboard';
+    function byId(id) { return document.getElementById(id); }
+    function safe(fn, fallback) { try { return fn(); } catch (e) { return fallback; } }
+
+    function statCard(k, v, n) {
+        return '<div class="stat"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="n">' + n + '</div></div>';
+    }
+    function planInfo() {
+        var until = officeRow && officeRow.paid_until ? String(officeRow.paid_until).slice(0, 10) : '';
+        if (!until) return { text: 'من غير تاريخ انتهاء', days: null };
+        var end = Date.parse(until + 'T23:59:59');
+        var days = Number.isFinite(end) ? Math.ceil((end - Date.now()) / 864e5) : null;
+        return { text: fmtDate(until), days: days };
+    }
+    function collect() {
+        var list = savedQuotes || [];
+        var sum = 0, month = 0, keys = {}, cutoff = Date.now() - 30 * 864e5;
+        list.forEach(function (q) {
+            var d = normalizeDraft(q.model || {});
+            sum += totals(d).total || 0;
+            if ((q.savedAt || 0) >= cutoff) month += 1;
+            var ph = String(d.phone || '').replace(/\D/g, '');
+            var nm = String(d.client || '').trim().toLowerCase();
+            var k = ph ? 'p:' + ph : (nm ? 'n:' + nm : '');
+            if (k) keys[k] = 1;
+        });
+        return { count: list.length, sum: sum, month: month, clients: Object.keys(keys).length };
+    }
+
+    function renderDashboard() {
+        var app = byId('app');
+        if (!app || app.hidden) return;
+        var d = collect();
+        var name = officeRow && officeRow.name ? String(officeRow.name) : 'مكتبك';
+        var mark = byId('navMark'); if (mark) mark.textContent = name.trim().charAt(0) || 'ع';
+        var office = byId('navOffice'); if (office) office.textContent = name;
+        var hello = byId('dashHello');
+        if (hello) hello.textContent = 'أهلاً، ' + name;
+        var sub = byId('dashSub');
+        if (sub) sub.textContent = d.count
+            ? 'عندك ' + num(d.count) + ' عرض محفوظ في حساب المكتب. تقدر تكمّل من حيث ما وقفت أو تبدأ عرض جديد.'
+            : 'ابدأ أول عرض سعر لمكتبك، وكل عرض بتحفظه هيظهر هنا وفي قسم العروض السابقة.';
+        var stats = byId('dashStats');
+        if (stats) {
+            stats.innerHTML = statCard('عدد العروض', num(d.count), 'محفوظة في حساب المكتب')
+                + statCard('إجمالي قيمة العروض', total(d.sum), 'مجموع كل العروض المحفوظة')
+                + statCard('عروض آخر ٣٠ يوم', num(d.month), 'نشاط الشهر الأخير')
+                + statCard('عدد العملاء', num(d.clients), 'من بيانات العروض');
+        }
+        var recent = byId('dashRecent');
+        if (recent) {
+            var top = (savedQuotes || []).slice(0, 4);
+            recent.innerHTML = top.map(function (q) {
+                var m = normalizeDraft(q.model || {});
+                var who = String(m.client || '').trim() || 'بدون اسم';
+                return '<div class="quote-row" data-id="' + esc(q.id) + '"><span class="meta"><span class="who">' + esc(who)
+                    + '</span><span class="when">' + esc(todayLabel(new Date(q.savedAt || Date.now()))) + ' · ' + esc(total(totals(m).total))
+                    + '</span></span><span class="row-actions"><button type="button" data-open>افتح</button></span></div>';
+            }).join('');
+            var empty = byId('dashRecentEmpty');
+            if (empty) empty.hidden = top.length > 0;
+        }
+        var plan = planInfo();
+        var planNote = byId('navPlan');
+        if (planNote) planNote.innerHTML = plan.days === null ? 'الاشتراك: <b>مفتوح</b>' : (plan.days > 0 ? 'باقي <b>' + num(plan.days) + ' يوم</b>' : '<b>الاشتراك خلص</b>');
+        var acc = byId('dashAccount');
+        if (acc) {
+            var email = session && session.user ? String(session.user.email || '') : '';
+            acc.innerHTML = '<div class="plan-row"><span>المكتب</span><span>' + esc(name) + '</span></div>'
+                + '<div class="plan-row"><span>الإيميل</span><span dir="ltr">' + esc(email) + '</span></div>'
+                + '<div class="plan-row"><span>الاشتراك لحد</span><span>' + esc(plan.text) + '</span></div>'
+                + '<div class="plan-row"><span>الباقي</span><span>' + (plan.days === null ? 'مفتوح' : (plan.days > 0 ? num(plan.days) + ' يوم' : 'خلص')) + '</span></div>'
+                + '<div class="actions"><button type="button" data-goto="settings">إعدادات المكتب</button><button type="button" data-goto="quotes">كل العروض</button></div>';
+        }
+    }
+
+    function clientKey(q) {
+        var m = q.model || {};
+        var ph = String(m.phone || '').replace(/\D/g, '');
+        return ph ? 'p:' + ph : 'n:' + String(m.client || '').trim().toLowerCase();
+    }
+    function renderClients() {
+        var list = byId('clientList');
+        if (!list) return;
+        var map = {};
+        (savedQuotes || []).forEach(function (q) {
+            var m = q.model || {};
+            var name = String(m.client || '').trim();
+            var phone = String(m.phone || '').trim();
+            if (!name && !phone) return;
+            var k = clientKey(q);
+            var c = map[k] || { name: name || 'بدون اسم', phone: phone, count: 0, sum: 0, last: 0, lastId: '', project: '' };
+            c.count += 1;
+            c.sum += totals(normalizeDraft(m)).total || 0;
+            if ((q.savedAt || 0) > c.last) {
+                c.last = q.savedAt || 0;
+                c.lastId = q.id;
+                c.project = String(m.project || '');
+                if (name) c.name = name;
+                if (phone) c.phone = phone;
+            }
+            map[k] = c;
+        });
+        var rows = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.last - a.last; });
+        var box = byId('clientSearch');
+        var term = box ? String(box.value || '').trim().toLowerCase() : '';
+        var digits = term.replace(/\D/g, '');
+        if (term) {
+            rows = rows.filter(function (c) {
+                if (c.name.toLowerCase().indexOf(term) !== -1) return true;
+                if (c.project.toLowerCase().indexOf(term) !== -1) return true;
+                return digits ? c.phone.replace(/\D/g, '').indexOf(digits) !== -1 : false;
+            });
+        }
+        list.innerHTML = rows.map(function (c) {
+            return '<div class="quote-row" data-id="' + esc(c.lastId) + '"><span class="meta"><span class="who">' + esc(c.name) + '</span>'
+                + '<span class="when">' + (c.phone ? esc(c.phone) + ' · ' : '') + num(c.count) + ' عرض · إجمالي ' + esc(total(c.sum)) + '</span>'
+                + (c.project ? '<span class="when">' + esc(c.project) + '</span>' : '')
+                + '<span class="when">آخر عرض: ' + esc(todayLabel(new Date(c.last || Date.now()))) + '</span></span>'
+                + '<span class="row-actions"><button type="button" data-open>افتح آخر عرض</button></span></div>';
+        }).join('');
+        var empty = byId('clientEmpty');
+        if (empty) empty.hidden = rows.length > 0;
+    }
+
+    function showTab(key) {
+        if (!LABELS[key]) key = 'dashboard';
+        current = key;
+        PANES.forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== key; });
+        NAV.forEach(function (b) {
+            if (b.getAttribute('data-goto') === key) b.setAttribute('aria-current', 'page');
+            else b.removeAttribute('aria-current');
+        });
+        var t = byId('tbTitle'); if (t) t.textContent = LABELS[key];
+        var eb = byId('tbEyebrow'); if (eb) eb.textContent = key === 'dashboard' ? 'نظرة عامة' : 'برنامج عروض الأسعار';
+        if (key === 'dashboard') renderDashboard();
+        if (key === 'clients') renderClients();
+        try { localStorage.setItem('quote-tab', key); } catch (e) { /* مش مشكلة */ }
+        window.scrollTo(0, 0);
+    }
+
+    document.addEventListener('click', function (e) {
+        if (!e.target || !e.target.closest) return;
+        var go = e.target.closest('[data-goto]');
+        if (go) {
+            e.preventDefault();
+            showTab(go.getAttribute('data-goto'));
+        }
+    });
+    var clients = byId('clientList');
+    if (clients) clients.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-open]');
+        if (!btn) return;
+        var row = btn.closest('.quote-row');
+        var id = row ? row.getAttribute('data-id') : '';
+        if (id) openQuote(id);
+    });
+    var recent = byId('dashRecent');
+    if (recent) recent.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-open]');
+        if (!btn) return;
+        var row = btn.closest('.quote-row');
+        var id = row ? row.getAttribute('data-id') : '';
+        if (id) openQuote(id);
+    });
+    var search = byId('clientSearch');
+    if (search) search.addEventListener('input', renderClients);
+
+    // فتح عرض من أي قسم ينقل على قسم «عرض جديد» الأول
+    var openOriginal = openQuote;
+    openQuote = function (id) { showTab('builder'); return openOriginal(id); };
+    // الإجمالي يظهر في شريط الأدوات
+    var totalOriginal = updateTotal;
+    updateTotal = function () {
+        var out = totalOriginal.apply(this, arguments);
+        var t = byId('total'), bar = byId('barTotal');
+        if (bar) {
+            var txt = t ? String(t.textContent || '') : '';
+            bar.textContent = txt ? txt.replace('المطلوب للعميل:', 'الإجمالي:') : '';
+        }
+        return out;
+    };
+    // أي تغيير في العروض يحدّث اللوحة والعملاء
+    var quotesOriginal = renderQuotes;
+    renderQuotes = function () {
+        var out = quotesOriginal.apply(this, arguments);
+        renderDashboard();
+        if (current === 'clients') renderClients();
+        return out;
+    };
+
+    var app = byId('app');
+    function onShown() {
+        if (!app || app.hidden) return;
+        var saved = safe(function () { return localStorage.getItem('quote-tab'); }, '') || 'dashboard';
+        showTab(LABELS[saved] ? saved : 'dashboard');
+    }
+    if (app) {
+        new MutationObserver(onShown).observe(app, { attributes: true, attributeFilter: ['hidden'] });
+        if (!app.hidden) onShown();
+    }
+})();
+
+</script>
+</body>
+</html>
