@@ -274,7 +274,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <div class="bar-actions"><button type="button" class="primary" id="save">احفظ العرض في القائمة</button><button type="button" id="saveDraft">حفظ كمسودة</button><button type="button" id="example">املأ مثال بالصور</button><button type="button" id="reset">ابدأ عرض جديد</button></div>
           <span class="bar-total" id="barTotal"></span>
         </div>
-<section class="panel" id="fieldsPanel"><h2>بيانات العرض</h2><div class="grid" id="fields"><label class="field">اسم المكتب<input id="office" autocomplete="organization"></label><label class="field">اسم العميل<input id="client"></label><label class="field">رقم الموبايل<input id="phone" inputmode="tel" dir="ltr"></label><label class="field">المشروع أو العنوان<input id="project"></label></div></section>
+<section class="panel" id="fieldsPanel"><h2>بيانات العرض</h2><div class="grid" id="fields"><label class="field">اسم المكتب<input id="office" autocomplete="organization"></label><label class="field">اسم العميل<input id="client"></label><label class="field">رقم الموبايل<input id="phone" inputmode="tel" dir="ltr"></label><label class="field">المشروع أو العنوان<input id="project"></label><label class="field">حالة العرض<select id="quoteStatus"><option>مسودة</option><option>مرسل</option><option>مقبول</option><option>مرفوض</option><option>منتهي</option></select></label></div></section>
 <section class="panel" id="itemsPanel"><h2>بنود الشغل</h2>
 <p class="hint">ابدأ من قالب جاهز، أو زوّد بنود بنفسك. سعر البيع هو اللي العميل بيشوفه، والتكلفة بتاعتك انت ومش بتظهر في ملف العميل.</p>
 <div class="chips" id="templates"></div>
@@ -312,7 +312,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       </section>
 
       <section class="pane" data-pane="quotes" hidden>
-<section class="panel" id="quotesPanel"><h2>العروض المحفوظة</h2><div class="quote-list" id="quoteList"></div><p class="empty-note" id="quoteEmpty">لسه مفيش عروض محفوظة. كمّل العرض واضغط «احفظ العرض في القائمة».</p></section>
+<section class="panel" id="quotesPanel"><h2>العروض السابقة</h2><p class="hint">كل عرض محفوظ بيظهر هنا بحالته. دوّر بالاسم أو رقم العرض أو التاريخ، وغيّر الحالة من نفس الكارت.</p><div class="q-tools" id="qTools"><label class="field">دوّر باسم العميل أو رقم العرض<input id="qSearch" type="search" placeholder="محمد سامي أو QT-2026-001"></label><label class="field">الحالة<select id="qStatus"><option>الكل</option><option>مسودة</option><option>مرسل</option><option>مقبول</option><option>مرفوض</option><option>منتهي</option></select></label><div class="q-dates"><label class="field">من تاريخ<input id="qFrom" type="date"></label><label class="field">إلى تاريخ<input id="qTo" type="date"></label></div><p class="q-count" id="qCount"></p></div><div class="q-chips" id="qChips"></div><div class="actions"><button type="button" id="qClear">مسح الفلاتر</button><button type="button" class="gold" data-goto="builder">عرض سعر جديد</button></div><div id="quoteCards"></div><div class="quote-list q-hide" id="quoteList" hidden></div><p class="empty-note q-hide" id="quoteEmpty" hidden>لسه مفيش عروض محفوظة. كمّل العرض واضغط «احفظ العرض في القائمة».</p></section><section class="panel" id="versionPanel" hidden><h2 id="versionTitle">نسخ العرض</h2><div class="v-list" id="versionList"></div><div class="actions"><button type="button" id="versionClose">اقفل</button></div></section>
       </section>
 
       <section class="pane" data-pane="clients" hidden>
@@ -320,7 +320,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <h2>العملاء</h2>
           <p class="hint">العملاء بيتبنوا لوحدهم من العروض اللي حفظتها. اضغط على أي عميل تفتح آخر عرض ليه.</p>
           <label class="field">دوّر باسم العميل أو رقم الموبايل<input id="clientSearch" type="search" placeholder="مثال: محمد سامي أو 0100…"></label>
-          <div class="quote-list" id="clientList" style="margin-top:12px"></div>
+          <div class="quote-list q-hide" id="clientList" style="margin-top:12px" hidden></div><div id="clientCards" class="ccards"></div>
           <p class="empty-note" id="clientEmpty" hidden>لسه مفيش عملاء. أول عرض تحفظه بيظهر هنا.</p>
         </section>
       </section>
@@ -3560,6 +3560,456 @@ render = function () {
 
 // أول تحميل
 setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
+
+</script>
+<style>/* المرحلة ٥: العملاء وسجل العروض بالحالات */
+.q-tools{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;align-items:end;margin-bottom:10px}
+.q-tools .field{margin:0}
+.q-tools .q-dates{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.q-tools .q-count{grid-column:1 / -1;margin:0;font-size:13px;color:#5a6b80}
+.q-chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.q-chips button{border:1px solid #dbe3ec;background:#fff;color:#0e1f36;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.q-chips button b{font-weight:700}
+.q-chips button[aria-pressed="true"]{background:#0e1f36;border-color:#0e1f36;color:#fff}
+.q-chips button[aria-pressed="true"] b{color:#e7c873}
+.q-card{border:1px solid #e4ebf3;border-radius:14px;padding:12px 13px;background:#fff;margin-bottom:10px;box-shadow:0 1px 2px rgba(14,31,54,.04)}
+.q-card .q-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.q-card .q-who{font-weight:700;font-size:16px;color:#0e1f36}
+.q-card .q-no{font-size:12px;color:#6b7c93;direction:ltr;background:#f4f7fb;border-radius:8px;padding:3px 8px}
+.q-card .q-meta{font-size:13px;color:#5a6b80;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.q-card .q-meta b{color:#0e1f36;font-weight:700}
+.q-badge{font-size:12px;border-radius:999px;padding:3px 10px;font-weight:700;display:inline-block}
+.st-draft{background:#eef1f5;color:#46556a}
+.st-sent{background:#e6f0fb;color:#1d5b96}
+.st-accepted{background:#e4f6ec;color:#1c7a4b}
+.st-rejected{background:#fdeaea;color:#a32626}
+.st-done{background:#fbf1dc;color:#8a6416}
+.q-acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;align-items:center}
+.q-acts button,.q-acts select{font:inherit;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid #cfdae7;background:#fff;color:#0e1f36;cursor:pointer}
+.q-acts button.gold{background:#c6a03e;border-color:#c6a03e;color:#20180a;font-weight:700}
+.q-acts button.danger{color:#a32626;border-color:#f0d5d5}
+.q-acts select{padding:8px 6px;width:auto;flex:0 0 auto}
+.q-acts .q-status{min-width:110px}
+.v-list .v-row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #eef2f7;padding:9px 2px;font-size:13px;flex-wrap:wrap}
+.v-list .v-row:last-child{border-bottom:0}
+.v-list .v-row .v-when{color:#5a6b80}
+.ccards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.c-card{border:1px solid #e4ebf3;border-radius:14px;padding:12px 13px;background:#fff}
+.c-card .c-name{font-weight:700;color:#0e1f36;font-size:16px}
+.c-card .c-meta{font-size:13px;color:#5a6b80;margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.c-card .c-acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.c-card .c-acts button{font:inherit;font-size:13px;padding:7px 11px;border-radius:10px;border:1px solid #cfdae7;background:#fff;color:#0e1f36;cursor:pointer}
+.c-card .c-acts button.gold{background:#c6a03e;border-color:#c6a03e;color:#20180a;font-weight:700}
+@media (max-width:720px){
+  .q-tools{grid-template-columns:1fr}
+  .ccards{grid-template-columns:1fr}
+  .q-card .q-acts button,.q-card .q-acts select{flex:1 1 auto;min-width:0}
+}
+.q-hide{display:none!important}
+</style>
+<script>
+/* المرحلة ٥: العملاء وسجل العروض بالحالات + نسخ العرض */
+(function () {
+    'use strict';
+    var STATUSES = ['مسودة', 'مرسل', 'مقبول', 'مرفوض', 'منتهي'];
+    var ST_CLASS = { 'مسودة': 'st-draft', 'مرسل': 'st-sent', 'مقبول': 'st-accepted', 'مرفوض': 'st-rejected', 'منتهي': 'st-done' };
+    function byId(id) { return document.getElementById(id); }
+    function goTab(key) {
+        var b = document.querySelector('[data-goto="' + key + '"]');
+        if (b) b.click();
+    }
+    function stripV(m) {
+        var c = {};
+        try { c = JSON.parse(JSON.stringify(m || {})); } catch (e) { c = {}; }
+        delete c.__versions;
+        return c;
+    }
+
+    // ---------- 1) الحالة والنسخ جوه بيانات العرض ----------
+    var _nd5 = normalizeDraft;
+    normalizeDraft = function (m) {
+        var b = _nd5(m);
+        if (STATUSES.indexOf(b.status) === -1) b.status = 'مسودة';
+        if (!Array.isArray(b.__versions)) b.__versions = [];
+        return b;
+    };
+
+    // ---------- 2) أدوات مساعدة ----------
+    function quoteDay(q) {
+        var m = q && q.model ? q.model : {};
+        var d = String(m.quoteDate || '').slice(0, 10);
+        var t = d ? Date.parse(d + 'T12:00:00') : NaN;
+        if (Number.isFinite(t)) return t;
+        return (q && q.savedAt) || 0;
+    }
+    function rowsAll() {
+        return (savedQuotes || []).map(function (q) {
+            var m = normalizeDraft(q.model || {});
+            return {
+                q: q, m: m,
+                who: String(m.client || '').trim() || 'بدون اسم',
+                no: String(m.quoteNo || '').trim(),
+                phone: String(m.phone || '').trim(),
+                project: String(m.project || '').trim(),
+                day: quoteDay(q),
+                money: totals(m).total || 0,
+                count: (m.items || []).length,
+                versions: (m.__versions || []).length,
+                status: m.status
+            };
+        });
+    }
+    function arCount(n, one, two, few, many) {
+        if (n === 1) return one;
+        if (n === 2) return two;
+        if (n >= 3 && n <= 10) return num(n) + ' ' + few;
+        return num(n) + ' ' + many;
+    }
+    function itemsLabel(n) { return arCount(n, 'بند واحد', 'بندين', 'بنود', 'بند'); }
+    function savedLabel(n) {
+        if (n === 1) return 'عرض واحد محفوظ';
+        if (n === 2) return 'عرضين محفوظين';
+        if (n >= 3 && n <= 10) return num(n) + ' عروض محفوظة';
+        return num(n) + ' عرض محفوظ';
+    }
+    function fmtDay(ts) {
+        if (!ts) return 'بدون تاريخ';
+        try { return todayLabel(new Date(ts)); } catch (e) { return 'بدون تاريخ'; }
+    }
+
+    // ---------- 3) قائمة العروض بالفلترة ----------
+    function renderQuoteChips(rows) {
+        var box = byId('qChips');
+        if (!box) return;
+        var sel = (byId('qStatus') || {}).value || 'الكل';
+        var counts = { 'الكل': rows.length };
+        STATUSES.forEach(function (s) { counts[s] = 0; });
+        rows.forEach(function (r) { counts[r.status] = (counts[r.status] || 0) + 1; });
+        var keys = ['الكل'].concat(STATUSES);
+        box.innerHTML = keys.map(function (k) {
+            return '<button type="button" data-chip="' + esc(k) + '" aria-pressed="' + (sel === k ? 'true' : 'false') + '">' + esc(k) + ' <b>' + num(counts[k] || 0) + '</b></button>';
+        }).join('');
+    }
+    function filteredRows() {
+        var rows = rowsAll();
+        var term = String((byId('qSearch') || {}).value || '').trim().toLowerCase();
+        var digits = term.replace(/\D/g, '');
+        var st = (byId('qStatus') || {}).value || 'الكل';
+        var from = String((byId('qFrom') || {}).value || '');
+        var to = String((byId('qTo') || {}).value || '');
+        var fromT = from ? Date.parse(from + 'T00:00:00') : 0;
+        var toT = to ? Date.parse(to + 'T23:59:59') : 0;
+        return rows.filter(function (r) {
+            if (st !== 'الكل' && r.status !== st) return false;
+            if (term) {
+                var hay = (r.who + ' ' + r.no + ' ' + r.project + ' ' + r.phone).toLowerCase();
+                var okText = hay.indexOf(term) !== -1;
+                if (!okText && digits) okText = r.phone.replace(/\D/g, '').indexOf(digits) !== -1;
+                if (!okText) return false;
+            }
+            if (fromT && r.day < fromT) return false;
+            if (toT && r.day > toT) return false;
+            return true;
+        }).sort(function (a, b) { return b.day - a.day; });
+    }
+    function renderQuoteCards() {
+        var box = byId('quoteCards');
+        if (!box) return;
+        var all = rowsAll();
+        var list = filteredRows();
+        renderQuoteChips(all);
+        var countLine = byId('qCount');
+        if (countLine) {
+            var narrowed = list.length !== all.length;
+            countLine.textContent = (narrowed ? 'ظاهر ' + num(list.length) + ' من ' + num(all.length) : savedLabel(all.length));
+        }
+        if (!list.length) {
+            box.innerHTML = '<p class="empty-note">' + (all.length
+                ? 'مفيش عروض مطابقة للفلتر. جرّب تمسح الفلاتر.'
+                : 'لسه مفيش عروض محفوظة. كمّل عرض واضغط «احفظ العرض في القائمة».') + '</p>';
+            return;
+        }
+        box.innerHTML = list.map(function (r) {
+            var opts = STATUSES.map(function (s) {
+                return '<option value="' + esc(s) + '"' + (s === r.status ? ' selected' : '') + '>' + esc(s) + '</option>';
+            }).join('');
+            return '<article class="q-card" data-id="' + esc(r.q.id) + '">'
+                + '<div class="q-head"><span class="q-who">' + esc(r.who) + '</span>'
+                + (r.no ? '<span class="q-no">' + esc(r.no) + '</span>' : '')
+                + '</div>'
+                + '<div class="q-meta">'
+                + '<span class="q-badge ' + (ST_CLASS[r.status] || 'st-draft') + '">' + esc(r.status) + '</span>'
+                + '<span>' + esc(fmtDay(r.day)) + '</span>'
+                + '<span>الإجمالي <b>' + esc(total(r.money)) + '</b></span>'
+                + '<span>' + esc(itemsLabel(r.count)) + '</span>'
+                + (r.project ? '<span>' + esc(r.project) + '</span>' : '')
+                + '</div>'
+                + '<div class="q-acts">'
+                + '<select class="q-status" data-status aria-label="حالة العرض">' + opts + '</select>'
+                + '<button type="button" class="gold" data-open>افتح وعدّل</button>'
+                + '<button type="button" data-dup>كرر</button>'
+                + (r.versions ? '<button type="button" data-vers>النسخ (' + num(r.versions) + ')</button>' : '')
+                + '<button type="button" class="danger" data-del>امسح</button>'
+                + '</div></article>';
+        }).join('');
+    }
+
+    // ---------- 4) لوحة النسخ ----------
+    function closeVersions() {
+        var p = byId('versionPanel');
+        if (p) p.hidden = true;
+    }
+    function openVersions(id) {
+        var q = (savedQuotes || []).find(function (x) { return x.id === id; });
+        var panel = byId('versionPanel');
+        var list = byId('versionList');
+        if (!q || !panel || !list) return;
+        var m = normalizeDraft(q.model || {});
+        var vs = m.__versions || [];
+        var who = String(m.client || '').trim() || 'بدون اسم';
+        var title = byId('versionTitle');
+        if (title) title.textContent = 'نسخ عرض ' + who + (m.quoteNo ? ' (' + m.quoteNo + ')' : '');
+        if (!vs.length) {
+            list.innerHTML = '<p class="empty-note">لسه مفيش نسخ قديمة للعرض ده. كل مرة تحفظ تعديل على عرض موجود، النسخة اللي قبله بتتحفظ هنا.</p>';
+        } else {
+            list.innerHTML = '<div class="v-row"><span class="v-when">النسخة الحالية · ' + esc(fmtDay(q.savedAt)) + '</span><span><b>' + esc(total(totals(m).total)) + '</b> · ' + esc(m.status) + '</span></div>'
+                + vs.map(function (v, i) {
+                    var vm = normalizeDraft(v.model || {});
+                    return '<div class="v-row"><span class="v-when">' + esc(fmtDay(v.at)) + ' · ' + esc(total(totals(vm).total)) + ' · ' + esc(itemsLabel((vm.items || []).length)) + '</span>'
+                        + '<button type="button" data-restore="' + i + '">رجّع النسخة دي</button></div>';
+                }).join('');
+        }
+        panel.hidden = false;
+        panel.setAttribute('data-id', id);
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    async function restoreVersion(id, idx) {
+        var q = (savedQuotes || []).find(function (x) { return x.id === id; });
+        if (!q) return;
+        var m = normalizeDraft(q.model || {});
+        var v = (m.__versions || [])[idx];
+        if (!v) return;
+        var when = fmtDay(v.at);
+        if (!confirm('نرجّع العرض لنسخة ' + when + '؟ النسخة الحالية هتتحفظ في النسخ قبل ما نغيّر.')) return;
+        var current = stripV(m);
+        var rest = normalizeDraft(JSON.parse(JSON.stringify(v.model || {})));
+        if (m.quoteNo) rest.quoteNo = m.quoteNo;
+        rest.status = m.status;
+        rest.__versions = [{ at: Date.now(), model: current }].concat((m.__versions || []).filter(function (_, i) { return i !== idx; })).slice(0, 5);
+        model = rest;
+        pictures = normalizePictures(q.pictures);
+        activeQuoteId = q.id;
+        render();
+        updateTotal();
+        try { await _save5(); } catch (e) { /* مش مشكلة */ }
+        closeVersions();
+        goTab('builder');
+        topStatus('رجّعنا نسخة ' + when + '. النسخة اللي كانت موجودة محفوظة في النسخ. الصور سابت زي ما هي.');
+    }
+
+    // ---------- 5) الحالة ----------
+    async function saveStatusFor(id, status) {
+        var q = (savedQuotes || []).find(function (x) { return x.id === id; });
+        if (!q) return false;
+        q.model = normalizeDraft(q.model || {});
+        q.model.status = status;
+        if (id === activeQuoteId) model.status = status;
+        try { await dbSet(keyFor('quotes'), { items: savedQuotes }); } catch (e) { /* مش مشكلة */ }
+        renderQuoteCards();
+        renderClientCards();
+        syncStatusSelect();
+        var ok = await pushQuote(q);
+        topStatus(ok ? 'حالة العرض بقت «' + status + '» واتحفظت.' : 'حالة العرض اتغيرت على الجهاز. السيرفر مش متاح دلوقتي وهتترفع لما يرجع.', !ok);
+        return ok;
+    }
+    function syncStatusSelect() {
+        var sel = byId('quoteStatus');
+        if (sel && STATUSES.indexOf(model.status) !== -1 && sel.value !== model.status) sel.value = model.status;
+    }
+
+    // ---------- 6) العملاء ----------
+    function clientGroups() {
+        var map = {};
+        (savedQuotes || []).forEach(function (q) {
+            var m = normalizeDraft(q.model || {});
+            var name = String(m.client || '').trim();
+            var phone = String(m.phone || '').trim();
+            if (!name && !phone) return;
+            var dig = phone.replace(/\D/g, '');
+            var k = dig ? 'p:' + dig : 'n:' + name.toLowerCase();
+            var c = map[k] || { key: k, name: name || 'بدون اسم', phone: phone, count: 0, sum: 0, last: 0, lastId: '', project: '', statuses: {} };
+            c.count += 1;
+            c.sum += totals(m).total || 0;
+            c.statuses[m.status] = (c.statuses[m.status] || 0) + 1;
+            var day = quoteDay(q);
+            if (day >= c.last) {
+                c.last = day;
+                c.lastId = q.id;
+                c.project = String(m.project || '').trim();
+                if (name) c.name = name;
+                if (phone) c.phone = phone;
+            }
+            map[k] = c;
+        });
+        return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.last - a.last; });
+    }
+    function renderClientCards() {
+        var box = byId('clientCards');
+        if (!box) return;
+        var rows = clientGroups();
+        var term = String((byId('clientSearch') || {}).value || '').trim().toLowerCase();
+        var digits = term.replace(/\D/g, '');
+        if (term) {
+            rows = rows.filter(function (c) {
+                if (c.name.toLowerCase().indexOf(term) !== -1) return true;
+                if (c.project.toLowerCase().indexOf(term) !== -1) return true;
+                return digits ? c.phone.replace(/\D/g, '').indexOf(digits) !== -1 : false;
+            });
+        }
+        var empty = byId('clientEmpty');
+        if (empty) empty.hidden = rows.length > 0;
+        if (!rows.length) {
+            box.innerHTML = '<p class="empty-note">' + (term ? 'مفيش عميل بالاسم أو الرقم ده.' : 'لسه مفيش عملاء. أول عرض تحفظه بيظهر هنا.') + '</p>';
+            return;
+        }
+        box.innerHTML = rows.map(function (c) {
+            var badges = STATUSES.filter(function (s) { return c.statuses[s]; }).map(function (s) {
+                return '<span class="q-badge ' + (ST_CLASS[s] || 'st-draft') + '">' + esc(s) + ' ' + num(c.statuses[s]) + '</span>';
+            }).join(' ');
+            return '<article class="c-card" data-name="' + esc(c.name) + '" data-id="' + esc(c.lastId) + '">'
+                + '<div class="c-name">' + esc(c.name) + '</div>'
+                + '<div class="c-meta">' + (c.phone ? '<span dir="ltr">' + esc(c.phone) + '</span>' : '')
+                + '<span>' + esc(arCount(c.count, 'عرض واحد', 'عرضين', 'عروض', 'عرض')) + '</span>'
+                + '<span>إجمالي <b>' + esc(total(c.sum)) + '</b></span>'
+                + '<span>آخر عرض ' + esc(fmtDay(c.last)) + '</span></div>'
+                + '<div class="c-meta">' + badges + '</div>'
+                + '<div class="c-acts"><button type="button" class="gold" data-open>آخر عرض</button><button type="button" data-all>كل عروضه</button></div>'
+                + '</article>';
+        }).join('');
+    }
+
+    // ---------- 7) الربط بالأحداث ----------
+    var qbox = byId('quoteCards');
+    if (qbox) {
+        qbox.addEventListener('click', function (e) {
+            var card = e.target.closest ? e.target.closest('.q-card') : null;
+            if (!card) return;
+            var id = card.getAttribute('data-id');
+            if (e.target.closest('[data-open]')) { openQuote(id); return; }
+            if (e.target.closest('[data-dup]')) {
+                duplicateQuote(id);
+                model.status = 'مسودة';
+                delete model.__versions;
+                render();
+                updateTotal();
+                topStatus('دي نسخة جديدة من العرض' + (model.quoteNo ? ' برقم ' + model.quoteNo : '') + '. عدّلها واحفظها.');
+                return;
+            }
+            if (e.target.closest('[data-vers]')) { openVersions(id); return; }
+            if (e.target.closest('[data-del]')) { deleteQuote(id); return; }
+        });
+        qbox.addEventListener('change', function (e) {
+            var sel = e.target.closest ? e.target.closest('[data-status]') : null;
+            if (!sel) return;
+            var card = sel.closest('.q-card');
+            var id = card ? card.getAttribute('data-id') : '';
+            var v = STATUSES.indexOf(sel.value) !== -1 ? sel.value : 'مسودة';
+            if (id) saveStatusFor(id, v);
+        });
+    }
+    var chips = byId('qChips');
+    if (chips) {
+        chips.addEventListener('click', function (e) {
+            var b = e.target.closest ? e.target.closest('[data-chip]') : null;
+            if (!b) return;
+            var sel = byId('qStatus');
+            if (sel) sel.value = b.getAttribute('data-chip');
+            renderQuoteCards();
+        });
+    }
+    ['qSearch', 'qStatus', 'qFrom', 'qTo'].forEach(function (id) {
+        var n = byId(id);
+        if (n) n.addEventListener('input', renderQuoteCards);
+        if (n) n.addEventListener('change', renderQuoteCards);
+    });
+    var clearBtn = byId('qClear');
+    if (clearBtn) clearBtn.addEventListener('click', function () {
+        ['qSearch', 'qFrom', 'qTo'].forEach(function (id) { var n = byId(id); if (n) n.value = ''; });
+        var sel = byId('qStatus');
+        if (sel) sel.value = 'الكل';
+        renderQuoteCards();
+    });
+    var vp = byId('versionPanel');
+    if (vp) {
+        vp.addEventListener('click', function (e) {
+            var b = e.target.closest ? e.target.closest('[data-restore]') : null;
+            if (b) { restoreVersion(vp.getAttribute('data-id'), Number(b.getAttribute('data-restore'))); return; }
+            if (e.target.closest('#versionClose')) closeVersions();
+        });
+    }
+    var cbox = byId('clientCards');
+    if (cbox) {
+        cbox.addEventListener('click', function (e) {
+            var card = e.target.closest ? e.target.closest('.c-card') : null;
+            if (!card) return;
+            if (e.target.closest('[data-open]')) { openQuote(card.getAttribute('data-id')); return; }
+            if (e.target.closest('[data-all]')) {
+                var s = byId('qSearch');
+                if (s) s.value = card.getAttribute('data-name') || '';
+                var sel = byId('qStatus');
+                if (sel) sel.value = 'الكل';
+                ['qFrom', 'qTo'].forEach(function (id) { var n = byId(id); if (n) n.value = ''; });
+                renderQuoteCards();
+                goTab('quotes');
+            }
+        });
+    }
+    var csearch = byId('clientSearch');
+    if (csearch) csearch.addEventListener('input', renderClientCards);
+    var qs = byId('quoteStatus');
+    if (qs) {
+        qs.addEventListener('change', function () {
+            var v = STATUSES.indexOf(qs.value) !== -1 ? qs.value : 'مسودة';
+            if (activeQuoteId) { saveStatusFor(activeQuoteId, v); return; }
+            model.status = v;
+            topStatus('حالة العرض: «' + v + '». هتتحفظ مع العرض لما تحفظه.');
+        });
+    }
+
+    // ---------- 8) اللف حول الحفظ والعرض ----------
+    var _save5 = saveCurrentQuote;
+    saveCurrentQuote = async function () {
+        var prev = activeQuoteId ? (savedQuotes || []).find(function (q) { return q.id === activeQuoteId; }) : null;
+        if (prev && prev.model) {
+            var before = JSON.stringify(stripV(prev.model));
+            var now = JSON.stringify(stripV(model));
+            if (before !== now) {
+                var list = Array.isArray(model.__versions) ? model.__versions.slice() : [];
+                list.unshift({ at: Date.now(), model: stripV(prev.model) });
+                model.__versions = list.slice(0, 5);
+            }
+        }
+        return _save5.apply(this, arguments);
+    };
+
+    var _render5 = render;
+    render = function () {
+        var out = _render5.apply(this, arguments);
+        syncStatusSelect();
+        return out;
+    };
+
+    var _rq5 = renderQuotes;
+    renderQuotes = function () {
+        var out = _rq5.apply(this, arguments);
+        renderQuoteCards();
+        renderClientCards();
+        return out;
+    };
+
+    // أول تحميل
+    setTimeout(function () { renderQuoteCards(); renderClientCards(); syncStatusSelect(); }, 600);
+})();
 
 </script>
 </body>
