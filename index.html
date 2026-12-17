@@ -657,6 +657,31 @@ function authMessage(err) {
     if (low.indexOf('failed to fetch') >= 0 || low.indexOf('network') >= 0) return 'مفيش نت. اتأكد من الاتصال وجرّب تاني.';
     return 'حصلت مشكلة: ' + raw;
 }
+function isDeadSession(err) {
+    if (!err) return false;
+    const raw = String(err.message || err.error_description || err.msg || err || '');
+    const low = raw.toLowerCase();
+    const code = String(err.code || err.status || '');
+    if (low.indexOf('permission denied') >= 0) return false;
+    if (low.indexOf('foreign key constraint') >= 0) return true;
+    if (low.indexOf('jwt') >= 0 && (low.indexOf('expired') >= 0 || low.indexOf('invalid') >= 0 || low.indexOf('does not exist') >= 0)) return true;
+    if (low.indexOf('user from sub claim') >= 0) return true;
+    if (low.indexOf('user not found') >= 0 || low.indexOf('account not found') >= 0) return true;
+    if (code === '23503' || code === 'PGRST301' || code === 'bad_jwt') return true;
+    return false;
+}
+const DEAD_SESSION_MESSAGE = 'الحساب مش موجود، ادخل تاني';
+async function dropDeadSession() {
+    entered = false;
+    try { await sb.auth.signOut(); } catch (e) { /* مش مشكلة */ }
+    try {
+        Object.keys(localStorage).filter((k) => k.indexOf('-auth-token') >= 0).forEach((k) => localStorage.removeItem(k));
+    } catch (e) { /* مش مشكلة */ }
+    session = null; officeRow = null; officeKey = ''; lastSyncError = '';
+    setAuthMode('signin');
+    try { el('authPassword').value = ''; } catch (e) { /* مش مشكلة */ }
+    showGate(DEAD_SESSION_MESSAGE);
+}
 async function ensureOffice() {
     const uid = session.user.id;
     const first = await sb.from('offices').select('*').eq('owner', uid).maybeSingle();
@@ -691,7 +716,10 @@ async function pushQuote(q) {
         updated_at: new Date().toISOString(),
     };
     const res = await sb.from('quotes').upsert(row, { onConflict: 'id' });
-    if (res.error) { lastSyncError = res.error.message || 'sync'; return false; }
+    if (res.error) {
+        if (isDeadSession(res.error)) { await dropDeadSession(); return false; }
+        lastSyncError = res.error.message || 'sync'; return false;
+    }
     lastSyncError = '';
     return true;
 }
@@ -709,7 +737,10 @@ async function pushOffice() {
         address: brand.address || null,
     };
     const res = await sb.from('offices').update(patch).eq('id', officeRow.id);
-    if (res.error) { lastSyncError = res.error.message || 'sync'; return false; }
+    if (res.error) {
+        if (isDeadSession(res.error)) { await dropDeadSession(); return false; }
+        lastSyncError = res.error.message || 'sync'; return false;
+    }
     Object.assign(officeRow, patch);
     return true;
 }
@@ -876,6 +907,7 @@ async function refreshQuotes() {
     if (session && officeRow) {
         const res = await sb.from('quotes').select('id,client_name,total,data,updated_at').order('updated_at', { ascending: false });
         if (res.error) {
+            if (isDeadSession(res.error)) { await dropDeadSession(); return; }
             lastSyncError = res.error.message || 'sync';
         } else if (Array.isArray(res.data)) {
             remote = res.data.map((row) => ({
@@ -1417,6 +1449,7 @@ async function enterApp() {
     try {
         await ensureOffice();
     } catch (e) {
+        if (isDeadSession(e)) { await dropDeadSession(); return; }
         entered = false;
         showGate(authMessage(e));
         return;
