@@ -5249,5 +5249,136 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
 })();
 
 </script>
+<style>/* المرحلة ١٥: أزرار العميل السريعة */
+.c15-wa,.c15-new{font-size:12.5px;padding:7px 11px;border-radius:9px;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.c15-wa{background:#e4f6ec;color:#1c7a4b;font-weight:700}
+.c15-wa:hover{background:#d5f0e0}
+.c15-new{background:#0e1f36;color:#fff;border:1px solid #0e1f36;font-weight:700}
+.c15-new:hover{background:#152a45}
+@media (max-width:720px){.row-actions{flex-wrap:wrap;gap:6px}}
+</style>
+<script>
+/* المرحلة ١٥: أزرار سريعة في كارت كل عميل (عرض جديد ليه + واتساب) */
+(function () {
+    'use strict';
+
+    function byId(id) { return document.getElementById(id); }
+    function esc2(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+    function quotes() { try { return savedQuotes || []; } catch (e) { return []; } }
+    function office() { try { return String(model.office || '').trim(); } catch (e) { return ''; } }
+
+    function findQuote(id) {
+        var all = quotes();
+        for (var i = 0; i < all.length; i++) if (String(all[i].id) === String(id)) return all[i];
+        return null;
+    }
+
+    function intlPhone(v) {
+        var d = String(v || '').replace(/\D/g, '');
+        if (!d) return '';
+        if (d.length === 11 && d.charAt(0) === '0') return '20' + d.slice(1);
+        if (d.length === 10 && d.charAt(0) === '1') return '20' + d;
+        return d;
+    }
+
+    function waText(name) {
+        var off = office();
+        return 'أهلاً' + (name ? ' ' + name : '') + '، معاك ' + (off || 'المكتب') + '. عايز أتابع معاك بخصوص عرض السعر.';
+    }
+
+    function newForClient(q) {
+        var m = q.model || {};
+        var name = String(m.client || '').trim();
+        var phone = String(m.phone || '').trim();
+        var project = String(m.project || '').trim();
+        if (!window.confirm('هيبدأ عرض جديد لـ ' + (name || 'العميل ده') + '.\nلو فيه شغل مش محفوظ في العرض الحالي هيتمسح. تكمل؟')) return;
+        var reset = byId('reset');
+        if (reset) {
+            var oc = window.confirm;
+            window.confirm = function () { return true; };
+            try { reset.click(); } finally { window.confirm = oc; }
+        }
+        var set = function (id, v) {
+            var e = byId(id);
+            if (!e) return;
+            e.value = v;
+            e.dispatchEvent(new Event('input', { bubbles: true }));
+            e.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        setTimeout(function () {
+            set('client', name);
+            set('phone', phone);
+            set('project', project);
+            var go = document.querySelector('[data-goto="builder"]');
+            if (go) go.click();
+            setTimeout(function () {
+                var chip = document.querySelector('.step-chip[data-step="1"]');
+                if (chip) chip.click();
+            }, 200);
+        }, 120);
+    }
+
+    function decorate() {
+        Array.prototype.forEach.call(document.querySelectorAll('#clientCards .c-card[data-id]'), decorateCard);
+        var list = byId('clientList');
+        if (list) Array.prototype.forEach.call(list.querySelectorAll('.quote-row[data-id]'), decorateCard);
+    }
+
+    function decorateCard(row) {
+        (function (row) {
+            if (row.querySelector('[data-c15]')) return;
+            var q = findQuote(row.getAttribute('data-id'));
+            if (!q) return;
+            var m = q.model || {};
+            var name = String(m.client || '').trim();
+            var phone = String(m.phone || '').trim();
+            var acts = row.querySelector('.c-acts') || row.querySelector('.row-actions');
+            if (!acts) {
+                acts = document.createElement('span');
+                acts.className = 'row-actions';
+                row.appendChild(acts);
+            }
+            var wa = intlPhone(phone);
+            if (wa) {
+                var a = document.createElement('a');
+                a.className = 'c15-wa';
+                a.setAttribute('data-c15', 'wa');
+                a.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(waText(name));
+                a.target = '_blank';
+                a.rel = 'noopener';
+                a.textContent = 'واتساب';
+                acts.appendChild(a);
+            }
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.setAttribute('data-c15', 'new');
+            b.className = 'c15-new';
+            b.textContent = 'عرض جديد ليه';
+            acts.appendChild(b);
+        })(row);
+    }
+
+    ['clientList', 'clientCards'].forEach(function (id) {
+        var list = byId(id);
+        if (list) new MutationObserver(function () { decorate(); }).observe(list, { childList: true });
+    });
+    document.addEventListener('click', function (e) {
+        if (!e.target || !e.target.closest) return;
+        var b = e.target.closest('[data-c15="new"]');
+        if (!b) return;
+        e.preventDefault();
+        var row = b.closest('[data-id]');
+        var q = row ? findQuote(row.getAttribute('data-id')) : null;
+        if (q) newForClient(q);
+    }, true);
+
+    // لو قايمة العملاء ظهرت بعد ما الشاشة اترسمت
+    document.addEventListener('click', function (e) {
+        if (!e.target || !e.target.closest) return;
+        if (e.target.closest('[data-goto="clients"]')) setTimeout(decorate, 250);
+    }, true);
+})();
+
+</script>
 </body>
 </html>
