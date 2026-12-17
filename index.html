@@ -271,7 +271,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       <section class="pane" data-pane="builder" hidden>
         <div class="bar">
-          <div class="bar-actions"><button type="button" class="primary" id="save">احفظ العرض في القائمة</button><button type="button" id="example">املأ مثال بالصور</button><button type="button" id="reset">ابدأ عرض جديد</button></div>
+          <div class="bar-actions"><button type="button" class="primary" id="save">احفظ العرض في القائمة</button><button type="button" id="saveDraft">حفظ كمسودة</button><button type="button" id="example">املأ مثال بالصور</button><button type="button" id="reset">ابدأ عرض جديد</button></div>
           <span class="bar-total" id="barTotal"></span>
         </div>
 <section class="panel" id="fieldsPanel"><h2>بيانات العرض</h2><div class="grid" id="fields"><label class="field">اسم المكتب<input id="office" autocomplete="organization"></label><label class="field">اسم العميل<input id="client"></label><label class="field">رقم الموبايل<input id="phone" inputmode="tel" dir="ltr"></label><label class="field">المشروع أو العنوان<input id="project"></label></div></section>
@@ -280,7 +280,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div class="chips" id="templates"></div>
 <div id="items"></div>
 <div class="actions"><button type="button" id="add">أضف بند</button></div>
-<div class="totalbox"><p class="total" id="total" aria-live="polite"></p><p class="margin" id="marginLine"></p></div>
+<div class="totalbox"><p class="total" id="total" aria-live="polite"></p><p class="margin" id="marginLine"></p><div id="sumBox" class="sumbox"></div></div>
 <p class="status" id="itemsStatus" role="status"></p>
 </section>
 <section class="panel" id="photosPanel"><h2>صور قبل وبعد من أعمال سابقة</h2><div class="photos" id="photos"></div><p class="small">الصور دي بتظهر في ملف العميل مع الأسعار.</p></section>
@@ -291,11 +291,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div class="grid">
 <label class="field">مدة التنفيذ<input id="duration" placeholder="٤٥ يوم من تاريخ التعاقد"></label>
 <label class="field">طريقة الدفع<input id="payment" placeholder="٣٠٪ مقدم، والباقي على مراحل"></label>
-<label class="field">صلاحية العرض<input id="validity" placeholder="١٥ يوم من تاريخ العرض"></label>
+<label class="field">تاريخ العرض<input id="quoteDate" type="date"></label><label class="field">صلاحية العرض (أيام)<input id="validityDays" inputmode="numeric" placeholder="15"></label><label class="field">نص الصلاحية اللي بيظهر في العرض<input id="validity" placeholder="بيتكتب تلقائي من عدد الأيام"></label>
 <label class="field">رقم العرض (اختياري)<input id="quoteNo" placeholder="بيتولد تلقائي لو سبته فاضي"></label>
 </div>
-<label class="field">شروط وأحكام<textarea id="terms" rows="3"></textarea></label>
+<label class="field">شروط وأحكام<textarea id="terms" rows="3"></textarea></label><p class="calc" id="validityLine"></p>
 </section>
+<section class="panel" id="extrasPanel"><h2>مصاريف وضريبة</h2><p class="hint">أي مصاريف زيادة (نقل، عمالة يومية، تراخيص) بتتضاف على الإجمالي بعد الخصم. الضريبة بتتحسب على الإجمالي بعد الخصم والمصاريف، وبتظهر في ملف العميل كسطر لوحده.</p><div id="expenses"></div><div class="actions"><button type="button" id="addExpense">أضف مصروف</button></div><div class="grid"><label class="field">نسبة الضريبة %<input id="taxRate" inputmode="decimal" placeholder="0"></label></div><p class="calc">سيب نسبة الضريبة فاضية أو صفر لو العرض بدون ضريبة.</p></section>
 <section class="panel" id="exportPanel">
 <h2>شكل العرض والتصدير</h2>
 <p class="hint">اختار شكل العرض، وشوفه قبل ما تنزّله. كل مكتب بيظهر بشعاره ولونه وبياناته.</p>
@@ -1080,6 +1081,8 @@ function totalsBlock(doc, info) {
     if (!info.showPrices) return;
     const rows = [['إجمالي البنود', total(r.subtotal), false]];
     if (r.discount > 0) rows.push([info.discountLabel, '- ' + total(r.discount), false]);
+    if (r.expenses > 0) rows.push(['مصاريف', '+ ' + total(r.expenses), false]);
+    if (r.tax > 0) rows.push(['ضريبة ' + num(r.taxRate) + '%', '+ ' + total(r.tax), false]);
     rows.push(['المطلوب من العميل', total(r.total), true]);
     const heights = rows.map((row) => (row[2] ? 48 : 34));
     const boxH = 14 + heights.reduce((a, b) => a + b, 0) + 14;
@@ -2161,7 +2164,7 @@ el('logoClear').addEventListener('click', () => { brand.logo = ''; renderBrand()
 el('example').addEventListener('click', () => { if ((model.office || model.client || model.project || model.items.some(x => x.desc) || pictures.some(Boolean)) && !confirm('ده هيستبدل العرض الحالي بالمثال. تكمل؟')) return; model = exampleDraft(); model.phone = ''; pictures = [...sampleImages]; activeQuoteId = null; render(); el('restored').hidden = true; el('status').textContent = 'المثال للتجربة، والصور توضيحية.'; scheduleDraftSave(); schedulePhotoSave(); });
 el('reset').addEventListener('click', () => { if (!confirm('ده هيمسح البيانات والصور اللي في العرض الحالي. تكمل؟')) return; model = { ...EMPTY_DRAFT, items: [newItem()], rooms: [newRoom('صالة')] }; pictures = [null, null, null, null]; activeQuoteId = null; render(); el('restored').hidden = true; topStatus(''); draftEdited(); schedulePhotoSave(); el('office').focus(); });
 async function quoteBlob(kind) {
-    const pages = await drawQuote(model, pictures, todayLabel(), 'pdf', brand);
+    const pages = await drawQuote(model, pictures, quoteDateLabel(), 'pdf', brand);
     if (kind === 'pdf') return makePdf(pages);
     const flat = await stitchPages(pages);
     return new Promise((resolve) => flat.toBlob(resolve, 'image/png'));
@@ -2811,7 +2814,7 @@ start();
         box.innerHTML = '<p class="pv-note">بنجهّز المعاينة…</p>';
         if (info) info.textContent = '';
         try {
-            var pages = await drawQuote(model, pictures, todayLabel(), 'pdf', brand);
+            var pages = await drawQuote(model, pictures, quoteDateLabel(), 'pdf', brand);
             box.innerHTML = pages.map(function (p, i) {
                 return '<img alt="صفحة ' + (i + 1) + '" src="' + p.toDataURL('image/jpeg', 0.94) + '">';
             }).join('');
@@ -2855,6 +2858,371 @@ start();
     };
     sync();
 })();
+
+</script>
+<style>/* المرحلة ٣: باني العرض */
+.row-tools{display:flex;gap:6px;align-items:center}
+.row-tools button{padding:4px 9px;font-size:12.5px;line-height:1.4;border-radius:8px;border:1px solid var(--line,#dbe3ee);background:#fff;color:#243b53;cursor:pointer}
+.row-tools button:hover{background:#f1f5fa}
+.row-tools button[data-delete]{color:#b42318;border-color:#f0c8c3}
+.sumbox{margin-top:10px;border:1px solid var(--line,#dbe3ee);border-radius:12px;padding:10px 12px;background:#f8fafc}
+.sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0;font-size:14px;color:#33475b}
+.sumrow b{font-variant-numeric:tabular-nums}
+.sumrow.strong{border-top:1px solid var(--line,#dbe3ee);margin-top:4px;padding-top:9px;font-size:16px;color:#0e1f36;font-weight:700}
+.sumbox .calc{margin:6px 0 0}
+.exp-row{display:grid;grid-template-columns:1fr 140px auto;gap:8px;align-items:end;margin-bottom:8px}
+.exp-row .field{margin:0}
+.exp-row button{padding:9px 12px;border-radius:10px;border:1px solid #f0c8c3;background:#fff;color:#b42318;cursor:pointer;font-size:13px}
+@media (max-width:720px){
+  .exp-row{grid-template-columns:1fr 1fr;gap:6px}
+  .exp-row button{grid-column:1 / -1;justify-self:start}
+  .row-tools button{padding:3px 7px;font-size:12px}
+  .sumrow{font-size:13.5px}
+  .sumrow.strong{font-size:15px}
+}
+</style>
+<script>
+// ================= المرحلة ٣: باني العرض (أرقام تلقائية، تاريخ وصلاحية، مواد ومصنعية، مصاريف، ضريبة، ترتيب ونسخ) =================
+Object.assign(EMPTY_DRAFT, { quoteDate: '', validityDays: '15', taxRate: '', expenses: [] });
+// تجهيز العرض المفتوح على الحقول الجديدة
+if (!Array.isArray(model.expenses)) model.expenses = [];
+if (!Array.isArray(model.items)) model.items = [];
+model.items.forEach((it) => { if (it.mat == null) it.mat = ''; });
+if (model.taxRate == null) model.taxRate = '';
+if (model.validityDays == null) model.validityDays = '15';
+
+const _normDraft3 = normalizeDraft;
+normalizeDraft = function (value) {
+    const base = _normDraft3(value);
+    base.quoteDate = String(base.quoteDate || '').slice(0, 10);
+    base.validityDays = String(base.validityDays == null ? '' : base.validityDays);
+    base.taxRate = String(base.taxRate == null ? '' : base.taxRate);
+    base.expenses = (Array.isArray(base.expenses) ? base.expenses : [])
+        .filter((x) => x && typeof x === 'object')
+        .map((x) => ({ id: String(x.id || newId()), desc: String(x.desc || ''), amount: String(x.amount == null ? '' : x.amount) }));
+    const rawItems = Array.isArray(value && value.items) ? value.items : [];
+    base.items = (base.items || []).map((it, i) => {
+        const raw = rawItems[i] || {};
+        const mat = raw.mat != null ? raw.mat : it.mat;
+        return Object.assign({}, it, { mat: String(mat == null ? '' : mat) });
+    });
+    return base;
+};
+
+const _newItem3 = newItem;
+newItem = function () {
+    const it = _newItem3();
+    it.mat = '';
+    return it;
+};
+
+// ---------- الحساب ----------
+const _totals3 = totals;
+totals = function (draft) {
+    const d = normalizeDraft(draft);
+    const lines = d.items.map((item) => {
+        const qty = parseNum(item.qty), price = parseNum(item.price), cost = parseNum(item.cost), mat = parseNum(item.mat);
+        const sell = Math.round(qty * price), lineCost = Math.round(qty * cost);
+        const matTotal = mat > 0 ? Math.round(qty * mat) : 0;
+        return { item, total: sell, cost: lineCost, profit: sell - lineCost, mat: matTotal, lab: mat > 0 ? Math.max(0, lineCost - matTotal) : 0 };
+    });
+    const subtotal = lines.reduce((s, l) => s + l.total, 0);
+    const cost = lines.reduce((s, l) => s + l.cost, 0);
+    const materials = lines.reduce((s, l) => s + l.mat, 0);
+    const labour = lines.reduce((s, l) => s + l.lab, 0);
+    const value = parseNum(d.discountValue);
+    const discount = d.discountMode === 'percent'
+        ? Math.round((subtotal * Math.min(value, 100)) / 100)
+        : d.discountMode === 'amount'
+            ? Math.round(Math.min(value, subtotal))
+            : 0;
+    const net = Math.max(0, subtotal - discount);
+    const expenses = Math.round(d.expenses.reduce((s, e) => s + parseNum(e.amount), 0));
+    const beforeTax = net + expenses;
+    const rate = Math.max(0, parseNum(d.taxRate));
+    const tax = rate > 0 ? Math.round((beforeTax * rate) / 100) : 0;
+    const grand = beforeTax + tax;
+    const profit = beforeTax - cost;
+    return {
+        lines, subtotal, discount, net, expenses, tax, taxRate: rate, beforeTax, total: grand,
+        cost, materials, labour, unsplit: Math.max(0, cost - materials - labour),
+        profit, margin: beforeTax > 0 ? (profit / beforeTax) * 100 : 0,
+    };
+};
+
+lineCalc = function (item) {
+    const qty = parseNum(item.qty), price = parseNum(item.price);
+    if (!qty || !price) return 'كمّل الكمية وسعر البيع عشان يتحسب.';
+    const sell = Math.round(qty * price), cost = Math.round(qty * parseNum(item.cost)), profit = sell - cost;
+    if (!String(item.cost || '').trim()) return `إجمالي البند ${total(sell)} · مفيش تكلفة متسجلة للبند ده`;
+    const mat = parseNum(item.mat);
+    const matTotal = mat > 0 ? Math.round(qty * mat) : 0;
+    const split = mat > 0 ? ` · منها مواد ${total(matTotal)} ومصنعية ${total(Math.max(0, cost - matTotal))}` : '';
+    return `إجمالي البند ${total(sell)} · تكلفتك ${total(cost)}${split} · ربحك ${total(profit)} (${pctText(sell > 0 ? (profit / sell) * 100 : 0)})`;
+};
+
+marginText = function (r) {
+    if (r.cost <= 0) return 'الربح مش ظاهر لأن مفيش تكلفة متسجلة. اكتب تكلفتك في كل بند.';
+    return `تكلفتك ${total(r.cost)} · ربحك بعد الخصم والمصاريف ${total(r.profit)} · نسبة الربح ${pctText(r.margin)}`;
+};
+
+// ---------- رقم العرض والتاريخ والصلاحية ----------
+function localDateValue() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function quoteDateValue() {
+    const v = String(model.quoteDate || '').slice(0, 10);
+    const d = v ? new Date(v + 'T12:00:00') : new Date();
+    return isNaN(d.getTime()) ? new Date() : d;
+}
+function quoteDateLabel() { return todayLabel(quoteDateValue()); }
+function validityDaysNum() { const n = Math.round(parseNum(model.validityDays)); return n > 0 ? n : 0; }
+let lastAutoValidity = '';
+let validityTouched = false;
+const validityInput = el('validity');
+if (validityInput) validityInput.addEventListener('input', () => { validityTouched = true; });
+function renderValidityLine() {
+    const line = el('validityLine');
+    const days = validityDaysNum();
+    if (!days) {
+        if (line) line.textContent = 'اكتب عدد أيام الصلاحية وهنحسب آخر يوم تلقائي.';
+        return;
+    }
+    const exp = new Date(quoteDateValue().getTime() + days * 86400000);
+    const label = todayLabel(exp);
+    if (line) line.textContent = `العرض صالح لحد ${label}.`;
+    const auto = `${num(days)} يوم من تاريخ العرض — صالح حتى ${label}`;
+    if (!validityTouched) {
+        model.validity = auto;
+        lastAutoValidity = auto;
+        const input = el('validity');
+        if (input) input.value = auto;
+    }
+}
+function nextQuoteNo() {
+    const year = new Date().getFullYear();
+    let max = 0;
+    (savedQuotes || []).forEach((q) => {
+        const m = /^QT-(\d{4})-(\d+)$/.exec(String((q.model && q.model.quoteNo) || '').trim());
+        if (m && Number(m[1]) === year) max = Math.max(max, Number(m[2]));
+    });
+    return `QT-${year}-${String(max + 1).padStart(3, '0')}`;
+}
+function ensureQuoteNo() {
+    if (String(model.quoteNo || '').trim()) return model.quoteNo;
+    model.quoteNo = nextQuoteNo();
+    const input = el('quoteNo');
+    if (input) input.value = model.quoteNo;
+    return model.quoteNo;
+}
+
+// ---------- المصاريف ----------
+function renderExpenses() {
+    const box = el('expenses');
+    if (!box) return;
+    if (!model.expenses.length) {
+        box.innerHTML = '<p class="empty-note">مفيش مصاريف مضافة. لو فيه نقل أو عمالة يومية أو تراخيص، ضيفها هنا.</p>';
+        return;
+    }
+    box.innerHTML = model.expenses.map((e, i) => `<div class="exp-row" data-id="${e.id}"><label class="field">المصروف<input value="${esc(e.desc || '')}" data-ekey="desc" placeholder="نقل، عمالة يومية، تراخيص…"></label><label class="field">المبلغ<input value="${esc(e.amount || '')}" data-ekey="amount" inputmode="decimal"></label><button type="button" data-exp-del aria-label="امسح مصروف ${i + 1}">امسح</button></div>`).join('');
+}
+
+// ---------- ملخص الأرقام ----------
+function renderSum(r) {
+    const box = el('sumBox');
+    if (!box) return;
+    const rows = [['إجمالي البنود', total(r.subtotal), '']];
+    if (r.discount > 0) rows.push(['الخصم', '- ' + total(r.discount), '']);
+    if (r.expenses > 0) rows.push(['مصاريف', '+ ' + total(r.expenses), '']);
+    if (r.tax > 0) rows.push([`ضريبة ${num(r.taxRate)}%`, '+ ' + total(r.tax), '']);
+    rows.push(['المطلوب من العميل', total(r.total), 'strong']);
+    const parts = rows.map((row) => `<div class="sumrow ${row[2]}"><span>${esc(row[0])}</span><b>${esc(row[1])}</b></div>`).join('');
+    const split = (r.materials > 0 || r.labour > 0)
+        ? `<p class="calc">من التكلفة: مواد ${total(r.materials)} · مصنعية ${total(r.labour)}${r.unsplit > 0 ? ` · غير مقسم ${total(r.unsplit)}` : ''}</p>`
+        : '';
+    box.innerHTML = parts + split;
+}
+
+// ---------- البنود ----------
+renderRows = function () {
+    el('items').innerHTML = model.items.map((item, i) => `<div class="line" data-id="${item.id}"><div class="line-top"><span>بند ${i + 1}</span><span class="row-tools"><button type="button" data-move="up" aria-label="اطلع بند ${i + 1}">▲</button><button type="button" data-move="down" aria-label="انزل بند ${i + 1}">▼</button><button type="button" data-copy aria-label="كرر بند ${i + 1}">كرر</button><button type="button" data-delete aria-label="امسح بند ${i + 1}">امسح</button></span></div><label class="field line-description">وصف البند<input value="${esc(item.desc || '')}" data-key="desc"></label><label class="field">الوحدة<select data-key="unit">${UNITS.map(u => `<option${u === item.unit ? ' selected' : ''}>${u}</option>`).join('')}</select></label><label class="field">الكمية<input value="${esc(item.qty || '')}" data-key="qty" inputmode="decimal"></label><label class="field">سعر البيع للوحدة<input value="${esc(item.price || '')}" data-key="price" inputmode="decimal"></label><label class="field">تكلفتك للوحدة<input value="${esc(item.cost || '')}" data-key="cost" inputmode="decimal"></label><label class="field">منها مواد للوحدة (اختياري)<input value="${esc(item.mat || '')}" data-key="mat" inputmode="decimal"></label><p class="calc" data-calc></p></div>`).join('');
+    updateTotal();
+};
+
+updateTotal = function () {
+    const r = totals(model);
+    el('total').textContent = `المطلوب للعميل: ${total(r.total)}`;
+    el('marginLine').textContent = marginText(r);
+    el('discountValue').disabled = model.discountMode === 'none';
+    el('items').querySelectorAll('.line').forEach((row) => {
+        const item = model.items.find((x) => x.id === row.dataset.id);
+        const cell = row.querySelector('[data-calc]');
+        if (item && cell) cell.textContent = lineCalc(item);
+    });
+    renderSum(r);
+    renderValidityLine();
+};
+
+const _render3 = render;
+render = function () {
+    const out = _render3.apply(this, arguments);
+    if (!String(model.quoteDate || '').trim()) model.quoteDate = localDateValue();
+    const qd = el('quoteDate'); if (qd) qd.value = String(model.quoteDate || '').slice(0, 10);
+    const vd = el('validityDays'); if (vd) vd.value = String(model.validityDays || '');
+    const tr = el('taxRate'); if (tr) tr.value = String(model.taxRate || '');
+    renderExpenses();
+    renderValidityLine();
+    renderSum(totals(model));
+    return out;
+};
+
+// ---------- الترتيب والنسخ ----------
+el('items').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn || !btn.closest('.line')) return;
+    const row = btn.closest('.line');
+    const idx = model.items.findIndex((x) => x.id === row.dataset.id);
+    if (idx < 0) return;
+    const move = btn.dataset.move;
+    if (move === 'up' || move === 'down') {
+        const to = move === 'up' ? idx - 1 : idx + 1;
+        if (to < 0 || to >= model.items.length) return;
+        const copy = model.items.slice();
+        const picked = copy.splice(idx, 1)[0];
+        copy.splice(to, 0, picked);
+        model.items = copy;
+        renderRows();
+        draftEdited();
+    } else if (btn.hasAttribute('data-copy')) {
+        const copy = model.items.slice();
+        copy.splice(idx + 1, 0, Object.assign({}, model.items[idx], { id: newId() }));
+        model.items = copy;
+        renderRows();
+        draftEdited();
+    }
+});
+
+// ---------- المصاريف والضريبة ----------
+const expensesBox = el('expenses');
+if (expensesBox) {
+    expensesBox.addEventListener('input', (e) => {
+        const field = e.target;
+        const key = field.dataset.ekey;
+        if (!key) return;
+        const row = field.closest('.exp-row');
+        const exp = model.expenses.find((x) => x.id === (row && row.dataset.id));
+        if (!exp) return;
+        exp[key] = field.value;
+        draftEdited();
+    });
+    expensesBox.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-exp-del]');
+        if (!btn) return;
+        const row = btn.closest('.exp-row');
+        model.expenses = model.expenses.filter((x) => x.id !== (row && row.dataset.id));
+        renderExpenses();
+        draftEdited();
+    });
+}
+const addExpenseBtn = el('addExpense');
+if (addExpenseBtn) addExpenseBtn.addEventListener('click', () => {
+    model.expenses = (model.expenses || []).concat([{ id: newId(), desc: '', amount: '' }]);
+    renderExpenses();
+    draftEdited();
+    const rows = el('expenses').querySelectorAll('.exp-row');
+    const last = rows[rows.length - 1];
+    const first = last && last.querySelector('input');
+    if (first) first.focus();
+});
+
+[['quoteDate', 'quoteDate'], ['validityDays', 'validityDays'], ['taxRate', 'taxRate']].forEach((pair) => {
+    const node = el(pair[0]);
+    if (!node) return;
+    node.addEventListener('input', () => {
+        model[pair[1]] = node.value;
+        draftEdited();
+    });
+});
+
+// ---------- حفظ كمسودة ----------
+const draftBtn = el('saveDraft');
+if (draftBtn) draftBtn.addEventListener('click', async () => {
+    try { await saveDraftText(); await saveDraftPhotos(); } catch (e) { /* مش مشكلة */ }
+    const now = new Date();
+    const t = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' }).format(now);
+    topStatus(`اتحفظت مسودة على الجهاز الساعة ${t}. تقدر تقفل وتكمل بعدين.`);
+});
+
+// ---------- رقم تلقائي عند الحفظ أو البدء من جديد ----------
+const _saveCurrentQuote3 = saveCurrentQuote;
+saveCurrentQuote = async function () {
+    ensureQuoteNo();
+    return _saveCurrentQuote3.apply(this, arguments);
+};
+const resetBtn = el('reset');
+if (resetBtn) resetBtn.addEventListener('click', () => {
+    model.quoteDate = localDateValue();
+    model.quoteNo = '';
+    ensureQuoteNo();
+    render();
+    updateTotal();
+});
+
+// ---------- تكرار عرض ----------
+function duplicateQuote(id) {
+    const q = (savedQuotes || []).find((x) => x.id === id);
+    if (!q) return;
+    const who = String((q.model && q.model.client) || '').trim() || 'بدون اسم';
+    model = normalizeDraft(cloneModel(q.model));
+    model.items = model.items.map((it) => Object.assign({}, it, { id: newId() }));
+    model.rooms = (model.rooms || []).map((r) => Object.assign({}, r, { id: newId() }));
+    model.quoteNo = '';
+    model.quoteDate = localDateValue();
+    activeQuoteId = null;
+    pictures = normalizePictures(q.pictures);
+    ensureQuoteNo();
+    render();
+    updateTotal();
+    if (typeof showTab === 'function') showTab('builder');
+    topStatus(`دي نسخة من عرض ${who} برقم ${model.quoteNo}. عدّلها واحفظها كعرض جديد.`);
+    scheduleDraftSave();
+}
+
+const _renderQuotes3 = renderQuotes;
+renderQuotes = function () {
+    const out = _renderQuotes3.apply(this, arguments);
+    const list = el('quoteList');
+    if (list) {
+        list.querySelectorAll('.quote-row').forEach((row) => {
+            const actions = row.querySelector('.row-actions');
+            if (actions && !actions.querySelector('[data-dup]')) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.setAttribute('data-dup', '');
+                b.textContent = 'كرر';
+                actions.insertBefore(b, actions.firstChild);
+            }
+        });
+    }
+    return out;
+};
+
+const quoteList = el('quoteList');
+if (quoteList) quoteList.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-dup]');
+    if (!btn) return;
+    const row = btn.closest('.quote-row');
+    duplicateQuote(row && row.dataset.id);
+});
+
+// أول تحميل: رقم عرض للعرض الجديد بعد ما العروض المحفوظة توصل
+setTimeout(() => {
+    if (!activeQuoteId && !String(model.quoteNo || '').trim()) {
+        ensureQuoteNo();
+        updateTotal();
+    }
+}, 2500);
 
 </script>
 </body>
