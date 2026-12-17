@@ -1,5 +1,5 @@
 /* service worker: قشرة التطبيق فقط — مفيش أي بيانات مستخدم بتتخزن */
-const VERSION = 'quotes-shell-v1';
+const VERSION = 'bunyan-shell-v2';
 const SHELL = [
     './',
     './index.html',
