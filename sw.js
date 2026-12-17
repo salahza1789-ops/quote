@@ -1,11 +1,12 @@
 /* service worker: قشرة التطبيق فقط — مفيش أي بيانات مستخدم بتتخزن */
-const VERSION = 'bunyan-shell-v2';
+const VERSION = 'bunyan-shell-v3';
 const SHELL = [
     './',
     './index.html',
     './supabase.js',
     './manifest.webmanifest',
     './icon-192.png',
+    './icon-192-mark.png',
     './icon-512.png'
 ];
 
