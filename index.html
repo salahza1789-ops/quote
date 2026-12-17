@@ -4013,5 +4013,203 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
 })();
 
 </script>
+<style>/* المرحلة ٦: الباقات */
+.plan-edit{border:1px solid #e4ebf3;border-radius:14px;padding:12px;margin-bottom:10px;background:#fff;display:grid;grid-template-columns:1.4fr .8fr 1fr 1fr;gap:10px;align-items:end}
+.plan-edit .field{margin:0}
+.plan-edit .small{grid-column:1 / -1;margin:0;color:#5a6b80;font-size:13px}
+.plan-edit .actions{grid-column:1 / -1;margin:0}
+.plan-office{border:1px solid #e4ebf3;border-radius:14px;padding:11px 12px;margin-bottom:9px;background:#fff}
+.plan-office .po-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px;color:#0e1f36}
+.plan-office .po-meta{font-size:13px;color:#5a6b80;margin-top:4px}
+.plan-office .po-acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;align-items:center}
+.plan-office .po-acts select,.plan-office .po-acts input,.plan-office .po-acts button{font:inherit;font-size:13px;padding:8px 10px;border-radius:10px;border:1px solid #cfdae7;background:#fff;color:#0e1f36}
+.plan-office .po-acts select{min-width:140px;width:auto}
+.plan-office .po-acts button{background:#c6a03e;border-color:#c6a03e;color:#20180a;font-weight:700;cursor:pointer}
+@media (max-width:720px){.plan-edit{grid-template-columns:1fr 1fr}}
+</style>
+<script>
+/* المرحلة ٦: الباقات والاشتراكات على السيرفر + لوحة الأدمن */
+(function () {
+    'use strict';
+    var PLANS = [];
+    var IS_ADMIN = false;
+    function byId(id) { return document.getElementById(id); }
+    function esc2(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+    function money(v) { return v == null || v === '' ? 'السعر مش متحدد' : num(v) + ' جنيه'; }
+    function planName(id) {
+        var p = PLANS.filter(function (x) { return x.id === id; })[0];
+        return p ? p.name : 'بدون باقة';
+    }
+
+    // ---------- واجهة الباقات جوه لوحة الأدمن ----------
+    function injectPlansBox() {
+        var panel = byId('adminPanel');
+        if (!panel || byId('plansBox')) return;
+        var box = document.createElement('div');
+        box.id = 'plansBox';
+        box.innerHTML = '<h2 style="margin-top:18px">الباقات والاشتراكات</h2>'
+            + '<p class="hint">الباقة بتحدد مدة الاشتراك وعدد العروض المسموح في الشهر. لو سيبت عدد العروض فاضي يبقى مفتوح. الحد بيتطبق على السيرفر نفسه، مش على الشاشة بس.</p>'
+            + '<div id="plansList"></div>'
+            + '<div class="actions"><button type="button" id="planNew">أضف باقة</button><button type="button" id="planRefresh">حدّث</button></div>'
+            + '<p class="status" id="plansStatus" role="status"></p>'
+            + '<h2 style="margin-top:18px">باقات المكاتب</h2>'
+            + '<p class="hint">اختار الباقة وعدد الشهور واضغط «فعّل». التاريخ بيتمدد من آخر تاريخ مدفوع، وسجل كل تجديد بيتحفظ.</p>'
+            + '<div id="planOffices"></div>';
+        panel.appendChild(box);
+        box.addEventListener('click', onClick);
+    }
+
+    function renderPlans() {
+        var list = byId('plansList');
+        if (!list) return;
+        if (!PLANS.length) { list.innerHTML = '<p class="empty-note">مفيش باقات. اضغط «أضف باقة».</p>'; return; }
+        list.innerHTML = PLANS.map(function (p) {
+            return '<div class="plan-edit" data-id="' + esc2(p.id) + '">'
+                + '<label class="field">اسم الباقة<input data-pk="name" value="' + esc2(p.name) + '"></label>'
+                + '<label class="field">عدد الشهور<input data-pk="months" inputmode="numeric" value="' + esc2(p.months) + '"></label>'
+                + '<label class="field">السعر (جنيه)<input data-pk="price" inputmode="decimal" value="' + esc2(p.price == null ? '' : p.price) + '" placeholder="حدده انت"></label>'
+                + '<label class="field">حد العروض في الشهر<input data-pk="max_quotes" inputmode="numeric" value="' + esc2(p.max_quotes == null ? '' : p.max_quotes) + '" placeholder="مفتوح"></label>'
+                + '<p class="small">' + num(p.offices || 0) + ' مكتب على الباقة دي</p>'
+                + '<div class="actions"><button type="button" data-plan-save>احفظ الباقة</button></div>'
+                + '</div>';
+        }).join('');
+    }
+
+    function renderPlanOffices() {
+        var box = byId('planOffices');
+        if (!box) return;
+        var rows = (typeof adminOffices !== 'undefined' && Array.isArray(adminOffices)) ? adminOffices : [];
+        if (!rows.length) { box.innerHTML = '<p class="empty-note">مفيش مكاتب لسه.</p>'; return; }
+        box.innerHTML = rows.map(function (o) {
+            var opts = '<option value="">بدون باقة</option>' + PLANS.map(function (p) {
+                return '<option value="' + esc2(p.id) + '"' + (o.plan_id === p.id ? ' selected' : '') + '>' + esc2(p.name) + '</option>';
+            }).join('');
+            var used = num(o.this_month || 0) + (o.max_quotes ? ' من ' + num(o.max_quotes) : '');
+            return '<div class="plan-office" data-id="' + esc2(o.id) + '">'
+                + '<div class="po-head"><b>' + esc2(o.name) + '</b><span>' + (o.paid_until ? 'مدفوع لحد ' + esc2(o.paid_until) : 'من غير تاريخ') + '</span></div>'
+                + '<div class="po-meta">عروض الشهر: ' + used + ' · إجمالي ' + num(o.quote_count || 0) + ' · ' + (o.active ? 'مفتوح' : 'مقفول') + '</div>'
+                + '<div class="po-acts">'
+                + '<select data-po-plan>' + opts + '</select>'
+                + '<input data-po-months inputmode="numeric" placeholder="شهور" style="width:80px">'
+                + '<button type="button" data-po-go>فعّل</button>'
+                + '</div></div>';
+        }).join('');
+    }
+
+    async function loadPlans() {
+        try {
+            var res = await sb.rpc('plans_list');
+            if (res && res.data && res.data.ok) {
+                PLANS = Array.isArray(res.data.plans) ? res.data.plans : [];
+                IS_ADMIN = !!res.data.admin;
+            }
+        } catch (e) { /* مش مشكلة */ }
+        renderPlans();
+        renderPlanOffices();
+    }
+    async function refreshOffices() {
+        try {
+            var res = await sb.rpc('office_admin_list');
+            if (res && res.data && res.data.ok && Array.isArray(res.data.offices)) {
+                adminOffices = res.data.offices;
+                adminToday = String(res.data.today || '').slice(0, 10);
+            }
+        } catch (e) { /* مش مشكلة */ }
+        renderPlanOffices();
+    }
+    function say(text, bad) {
+        var s = byId('plansStatus');
+        if (!s) return;
+        s.className = bad ? 'status error' : 'status';
+        s.textContent = text;
+    }
+
+    async function onClick(e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('#planNew')) {
+            PLANS.push({ id: '', name: 'باقة جديدة', months: 1, price: null, max_quotes: null, offices: 0 });
+            renderPlans();
+            say('اكتب بيانات الباقة الجديدة واحفظها.');
+            return;
+        }
+        if (t.closest('#planRefresh')) { await loadPlans(); await refreshOffices(); say('اتحدث.'); return; }
+        var save = t.closest('[data-plan-save]');
+        if (save) {
+            var box = save.closest('.plan-edit');
+            var get = function (k) { var n = box.querySelector('[data-pk="' + k + '"]'); return n ? n.value : ''; };
+            var price = get('price').trim() ? Number(get('price')) : null;
+            var mx = get('max_quotes').trim() ? Number(get('max_quotes')) : null;
+            say('بحفظ…');
+            var r = await sb.rpc('plan_save', {
+                p_id: box.getAttribute('data-id') || '', p_name: get('name'),
+                p_months: Number(get('months')) || 1, p_price: price, p_max_quotes: mx, p_active: true
+            });
+            if (r && r.data && r.data.ok) { await loadPlans(); say('اتحفظت الباقة.'); }
+            else { say('مش قادر أحفظ الباقة. اتأكد من البيانات.', true); }
+            return;
+        }
+        var go = t.closest('[data-po-go]');
+        if (go) {
+            var row = go.closest('.plan-office');
+            var sel = row.querySelector('[data-po-plan]');
+            var months = row.querySelector('[data-po-months]');
+            if (!sel.value) { say('اختار الباقة الأول.', true); return; }
+            say('بفعّل الباقة…');
+            var out = await sb.rpc('office_set_plan', {
+                p_office_id: row.getAttribute('data-id'), p_plan_id: sel.value,
+                p_months: months.value ? Number(months.value) : null, p_amount: null, p_paid: true, p_note: null
+            });
+            if (out && out.data && out.data.ok) {
+                await refreshOffices(); await loadPlans();
+                say('اتفعّلت الباقة لحد ' + out.data.paid_until + '.');
+            } else { say('مش قادر أفعّل الباقة. جرّب تاني.', true); }
+        }
+    }
+
+    // ---------- باقة المكتب في لوحة التحكم ----------
+    async function showMyPlan() {
+        var acc = byId('dashAccount');
+        if (!acc || !officeRow || !officeRow.id) return;
+        var res = null;
+        try { res = await sb.rpc('office_usage', { p_office_id: officeRow.id }); } catch (e) { return; }
+        if (!res || !res.data || !res.data.ok) return;
+        var d = res.data;
+        var line = 'الباقة: <b>' + esc2(d.plan_name || 'بدون باقة') + '</b>'
+            + ' · عروض الشهر: <b>' + num(d.this_month) + (d.max_quotes ? ' من ' + num(d.max_quotes) : '') + '</b>';
+        if (d.remaining != null) line += ' · الباقي: <b>' + num(d.remaining) + '</b>';
+        var old = byId('myPlanLine');
+        if (old) old.remove();
+        var div = document.createElement('div');
+        div.id = 'myPlanLine';
+        div.className = 'plan-row';
+        div.innerHTML = '<span>الباقة</span><span>' + line.replace('الباقة: ', '') + '</span>';
+        acc.insertBefore(div, acc.querySelector('.actions'));
+    }
+
+    // ---------- رسالة واضحة لو الحد وقف الحفظ ----------
+    var _push = pushQuote;
+    pushQuote = async function (q) {
+        var ok = await _push.apply(this, arguments);
+        if (!ok && String(lastSyncError || '').indexOf('quote_limit') !== -1) {
+            topStatus('وصلت لحد العروض في باقتك. العرض اتحفظ على الجهاز، وجدّد الباقة عشان يترفع على السيرفر.', true);
+        }
+        return ok;
+    };
+
+    // ---------- التشغيل ----------
+    var panel = byId('adminPanel');
+    if (panel) {
+        injectPlansBox();
+        new MutationObserver(function () {
+            if (!panel.hidden) { loadPlans(); }
+        }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+        if (!panel.hidden) loadPlans();
+    }
+    setTimeout(function () { showMyPlan(); }, 3000);
+    window.addEventListener('load', function () { setTimeout(showMyPlan, 1500); });
+})();
+
+</script>
 </body>
 </html>
