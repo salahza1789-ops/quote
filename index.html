@@ -1709,6 +1709,7 @@ function renderAdmin() {
         buttons.push(`<button type="button" data-toggle="${esc(o.id)}" data-active="${o.active === true ? '1' : '0'}">${o.active === true ? 'اقفل المكتب' : 'افتح المكتب'}</button>`);
         buttons.push(`<button type="button" data-extend="${esc(o.id)}" data-days="14">+١٤ يوم</button>`);
         buttons.push(`<button type="button" data-extend="${esc(o.id)}" data-days="30">+٣٠ يوم</button>`);
+        if (!o.is_mine) buttons.push(`<button type="button" data-del="${esc(o.id)}" data-name="${esc(o.name || '')}">امسح المكتب</button>`);
         return `<div class="quote-row" data-office="${esc(o.id)}"><span class="meta"><span class="who">${esc(o.name || 'بدون اسم')}${o.is_mine ? ' (مكتبك)' : ''}</span>`
             + `<span class="when">${esc(st.label)} · ${esc(String(o.quote_count || 0))} عرض</span>`
             + `<span class="when" dir="ltr">${esc(o.code ? prettyCode(o.code) : (o.is_mine ? 'مكتبك' : 'الكود اتستخدم'))}</span></span>`
@@ -1771,6 +1772,12 @@ el('adminList').addEventListener('click', async (e) => {
         const makeActive = btn.dataset.active !== '1';
         await adminCall('office_admin_set', { p_office_id: btn.dataset.toggle, p_active: makeActive },
             makeActive ? 'المكتب رجع شغال.' : 'المكتب اتقفل. عروضه زي ما هي في قاعدة البيانات.');
+        return;
+    }
+    if (btn.dataset.del) {
+        if (!confirm('ده هيمسح المكتب وكل عروضه، مش بيرجع. متأكد؟')) return;
+        const done = await adminCall('office_admin_delete', { p_office_id: btn.dataset.del }, 'المكتب اتمسح هو وكل عروضه.');
+        if (done) { el('newOfficeResult').hidden = true; }
         return;
     }
     if (btn.dataset.extend) {
