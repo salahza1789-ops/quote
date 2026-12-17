@@ -4360,5 +4360,119 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
 })();
 
 </script>
+<style>/* المرحلة ٨: بند الاستخدام */
+.terms-box{border:1px solid #dbe3ec;background:#f7fafd;border-radius:12px;padding:12px;margin:12px 0}
+.terms-box .terms-title{margin:0 0 6px;font-weight:700;color:#0e1f36;font-size:14px}
+.terms-box .terms-text{margin:0;font-size:13px;line-height:1.9;color:#44546a}
+.terms-box .terms-agree{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13px;font-weight:600;color:#0e1f36;cursor:pointer}
+.terms-box .terms-agree input{margin-top:3px;width:18px;height:18px;flex:0 0 auto}
+.terms-box .terms-warn{margin:8px 0 0;font-size:13px;color:#a32626;font-weight:600}
+@media (max-width:520px){.terms-box .terms-text{font-size:12.5px;line-height:1.8}}
+</style>
+<script>
+/* المرحلة ٨: بند الاستخدام وحقوق الملكية + تسجيل الموافقة */
+(function () {
+    'use strict';
+    var VERSION = 'v1-2026-12';
+    var ENFORCE = false; // يتحوّل true بعد موافقة صاحب البرنامج على النص
+    var OWNER = 'صلاح الدين';
+
+    function byId(id) { return document.getElementById(id); }
+
+    var TEXT = 'البرنامج ده ملك «' + OWNER + '». انت بتاخد ترخيص تستخدمه في شغل مكتبك بس، والبرنامج بيفضل ملك صاحبه.\n'
+        + 'ممنوع تنسخ البرنامج أو تبيعه أو توزّعه، أو تعمل منه نسخة تانية، أو تعدّل فيه أو تفككه، أو تدّي حد تاني حساب يدخل بيه على مكتبك.\n'
+        + 'الموافقة على الكلام ده شرط عشان تفتح حساب.';
+
+    function buildBox() {
+        if (byId('termsBox')) return byId('termsBox');
+        var panel = document.querySelector('#gate .authcard section.panel');
+        if (!panel) return null;
+        var box = document.createElement('div');
+        box.id = 'termsBox';
+        box.className = 'terms-box';
+        box.hidden = true;
+        box.innerHTML = '<p class="terms-title">بند الاستخدام وحقوق الملكية</p>'
+            + '<p class="terms-text">' + TEXT.replace(/\n/g, '<br>') + '</p>'
+            + '<label class="terms-agree"><input type="checkbox" id="termsAgree"> <span>أوافق على بند الاستخدام وحقوق الملكية.</span></label>'
+            + '<p class="terms-warn" id="termsWarn" hidden>لازم توافق على البند الأول عشان تفتح حساب.</p>';
+        var actions = byId('claimActions');
+        if (actions && actions.parentNode === panel) panel.insertBefore(box, actions);
+        else panel.appendChild(box);
+        return box;
+    }
+
+    function syncVisibility() {
+        var box = byId('termsBox');
+        if (!box) return;
+        var claim = byId('claimFields');
+        var nameWrap = byId('authNameWrap');
+        var show = (claim && !claim.hidden) || (nameWrap && !nameWrap.hidden);
+        box.hidden = !show;
+    }
+
+    function warn(show) {
+        var w = byId('termsWarn');
+        if (w) w.hidden = !show;
+    }
+
+    // منع فتح الحساب لو الموافقة مطلوبة ولسه مش متأشرة
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var go = t.closest('#claimGo') || t.closest('#authGo');
+        if (!go) return;
+        var box = byId('termsBox');
+        if (!box || box.hidden) return;
+        var agree = byId('termsAgree');
+        if (ENFORCE && (!agree || !agree.checked)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            warn(true);
+            if (agree) agree.focus();
+        }
+    }, true);
+
+    // تسجيل الموافقة على السيرفر بعد ما الحساب يفتح
+    function recordConsent() {
+        var agree = byId('termsAgree');
+        if (!agree || !agree.checked) return;
+        var uid = null;
+        try { uid = session && session.user ? session.user.id : null; } catch (e) { uid = null; }
+        if (!uid) return;
+        var key = 'terms-ack-' + VERSION + '-' + uid;
+        try { if (localStorage.getItem(key)) return; } catch (e) { /* مش مشكلة */ }
+        var payload = {
+            user_id: uid,
+            email: (session && session.user && session.user.email) || null,
+            office_name: (typeof officeRow !== 'undefined' && officeRow && officeRow.name) ? String(officeRow.name) : null,
+            version: VERSION
+        };
+        try {
+            sb.from('terms_acceptances').insert(payload).then(function (res) {
+                if (!res || !res.error) { try { localStorage.setItem(key, String(Date.now())); } catch (e) { /* مش مشكلة */ } }
+            }, function () { /* نحاول تاني بعدين */ });
+        } catch (e) { /* مش مشكلة */ }
+    }
+
+    var box = buildBox();
+    if (box) {
+        var claim = byId('claimFields'), nameWrap = byId('authNameWrap');
+        if (claim) new MutationObserver(syncVisibility).observe(claim, { attributes: true, attributeFilter: ['hidden'] });
+        if (nameWrap) new MutationObserver(syncVisibility).observe(nameWrap, { attributes: true, attributeFilter: ['hidden'] });
+        syncVisibility();
+        var agree = byId('termsAgree');
+        if (agree) agree.addEventListener('change', function () { if (agree.checked) warn(false); });
+    }
+    var app = byId('app');
+    if (app) {
+        new MutationObserver(function () {
+            if (!app.hidden) { setTimeout(recordConsent, 1200); }
+        }).observe(app, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    // لو الحساب مفتوح أصلاً (مستخدم قديم) نسجّل الموافقة لو أشّر
+    setTimeout(function () { if (app && !app.hidden) recordConsent(); }, 4000);
+})();
+
+</script>
 </body>
 </html>
