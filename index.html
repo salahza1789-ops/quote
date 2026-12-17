@@ -4554,5 +4554,113 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
 })();
 
 </script>
+<script>
+/* المرحلة ١١: مزامنة بيانات المكتب (الأسعار وهوية المكتب) على السيرفر */
+(function () {
+    'use strict';
+    var pushTimer = 0;
+    var applying = false;
+    var synced = false;
+
+    function byId(id) { return document.getElementById(id); }
+    function modeCode() { try { return !!codeMode; } catch (e) { return false; } }
+    function officeCodeSafe() { try { return String(officeCode || ''); } catch (e) { return ''; } }
+    function hasOffice() {
+        try { return !!(officeRow && officeRow.id); } catch (e) { return false; }
+    }
+
+    function payload() {
+        var out = { savedAt: Date.now() };
+        try { out.brand = brand; } catch (e) { /* لا شيء */ }
+        try { out.prices = prices; } catch (e) { /* لا شيء */ }
+        return out;
+    }
+
+    function localHasData() {
+        var b = false, p = false;
+        try { b = !!(brand && (brand.logo || brand.phone || brand.address || brand.email || brand.signature || brand.title)); } catch (e) { /* */ }
+        try { p = !!(Array.isArray(prices) && prices.length); } catch (e) { /* */ }
+        return b || p;
+    }
+
+    async function pushNow() {
+        if (!hasOffice()) return false;
+        var data = payload();
+        var res = null;
+        try {
+            res = modeCode()
+                ? await sb.rpc('office_settings_save_by_code', { p_code: officeCodeSafe(), p_data: data })
+                : await sb.rpc('office_settings_save', { p_data: data });
+        } catch (e) { return false; }
+        return !!(res && res.data && res.data.ok);
+    }
+
+    function schedulePush() {
+        if (applying || !hasOffice()) return;
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(function () { pushNow().catch(function () { /* */ }); }, 1500);
+    }
+
+    async function pullAndApply() {
+        if (synced || !hasOffice()) return;
+        synced = true;
+        var res = null;
+        try {
+            res = modeCode()
+                ? await sb.rpc('office_settings_get_by_code', { p_code: officeCodeSafe() })
+                : await sb.rpc('office_settings_get');
+        } catch (e) { res = null; }
+        var d = res && res.data && res.data.ok ? (res.data.data || {}) : null;
+        if (!d) return;
+        var hasServer = (d.brand && typeof d.brand === 'object') || (Array.isArray(d.prices) && d.prices.length);
+        if (!hasServer) {
+            // أول مرة: نرفع اللي على الجهاز
+            if (localHasData()) schedulePush();
+            return;
+        }
+        applying = true;
+        try {
+            if (Array.isArray(d.prices) && d.prices.length) {
+                prices = normalizePrices(d.prices);
+                await dbSet(keyFor('prices'), { items: prices, savedAt: Date.now() });
+                if (typeof renderPrices === 'function') renderPrices();
+                if (typeof fillLibCat === 'function') { try { fillLibCat(); } catch (e) { /* */ } }
+                if (typeof refreshLibPick === 'function') { try { refreshLibPick(); } catch (e) { /* */ } }
+            }
+            if (d.brand && typeof d.brand === 'object') {
+                brand = normalizeBrand(d.brand);
+                await dbSet(keyFor('brand'), { value: brand, savedAt: Date.now() });
+                if (typeof renderBrand === 'function') renderBrand();
+            }
+            if (typeof topStatus === 'function') topStatus('بيانات المكتب (الأسعار والهوية) اتزامنت من السيرفر.');
+        } catch (e) { /* لا شيء */ }
+        applying = false;
+    }
+
+    // أي حفظ محلي للأسعار أو الهوية يترفع للسيرفر
+    var _dbSet = dbSet;
+    dbSet = function (key, value) {
+        var out = _dbSet.apply(this, arguments);
+        try {
+            var k = String(key || '');
+            if (k.indexOf('prices') === 0 || k.indexOf('brand') === 0) schedulePush();
+        } catch (e) { /* */ }
+        return out;
+    };
+
+    var app = byId('app');
+    if (app) {
+        new MutationObserver(function () {
+            if (!app.hidden) setTimeout(function () { pullAndApply(); }, 800);
+        }).observe(app, { attributes: true, attributeFilter: ['hidden'] });
+        if (!app.hidden) setTimeout(function () { pullAndApply(); }, 800);
+    }
+    setTimeout(function () { pullAndApply(); }, 3500);
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') { synced = false; pullAndApply(); }
+    });
+})();
+
+</script>
 </body>
 </html>
