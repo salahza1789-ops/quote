@@ -4708,6 +4708,10 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
     }
     function stateText(d) {
         var n = days(d);
+        if (d.trial) {
+            if (n != null && n < 0) return 'التجربة خلصت. الحفظ على السيرفر واقف لحد ما تجدد الاشتراك.';
+            return 'دي تجربة مجانية — باقي ' + num2(n) + ' يوم. بعد ما تخلص، الحفظ على السيرفر بيقف لحد التجديد.';
+        }
         if (d.state === 'expired') return 'الاشتراك انتهى. العروض المحفوظة عندك موجودة زي ما هي، بس الحفظ على السيرفر واقف لحد التجديد.';
         if (d.state === 'stopped') return 'المكتب موقوف من صاحب الأداة. كلمه عشان ترجع تشتغل.';
         if (d.state === 'open') return 'الاشتراك مفتوح من غير تاريخ انتهاء.';
@@ -4740,7 +4744,7 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
         var pct = max ? Math.min(100, Math.round((used / max) * 100)) : 0;
         var link = waLink(d);
         box.innerHTML = '<h2>الاشتراك</h2>'
-            + '<div class="sub-head"><span class="sub-badge ' + (CLS[d.state] || 'sub-ok') + '">' + esc2(LABEL[d.state] || d.state) + '</span>'
+            + '<div class="sub-head"><span class="sub-badge ' + (CLS[d.state] || 'sub-ok') + '">' + esc2(d.trial ? (days(d) != null && days(d) < 0 ? 'تجربة منتهية' : 'تجربة') : (LABEL[d.state] || d.state)) + '</span>'
             + '<span class="sub-plan">' + esc2(d.plan_name || 'من غير باقة') + (d.plan_price ? ' · ' + esc2(money(d.plan_price)) : '') + (d.plan_months ? ' · ' + num2(d.plan_months) + ' شهر' : '') + '</span></div>'
             + '<p class="sub-note">' + esc2(stateText(d)) + '</p>'
             + '<div class="sub-rows">'
@@ -4786,6 +4790,7 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
             if (host && host.parentNode) host.parentNode.insertBefore(bar, host.nextSibling);
             else app.insertBefore(bar, app.firstChild);
         }
+        if (d.trial && days(d) != null && days(d) >= 0 && days(d) <= 7) { d = Object.assign({}, d, { state: 'soon' }); }
         if (d.state === 'soon' || d.state === 'expired' || d.state === 'stopped') {
             var link = waLink(d);
             bar.className = 'sub-banner ' + (d.state === 'soon' ? 'warn' : 'bad');
@@ -5497,5 +5502,104 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
 
 </script>
 <div id="pwaSheet" hidden><div class="sheet"><h3>ثبّت التطبيق على شاشتك الرئيسية</h3><ol><li>اضغط زرار «مشاركة» في سفاري (المربع اللي فيه سهم لفوق).</li><li>اختار «إضافة إلى الشاشة الرئيسية».</li><li>اضغط «إضافة» — هيبقى عندك أيقونة زي أي تطبيق.</li></ol><div class="acts"><button type="button" class="primary" id="pwaSheetClose">تمام</button></div></div></div>
+<style>/* المرحلة ١٧: زرار التجربة */
+[data-trial]{background:#fff;border:1px solid #c6a03e;color:#7d6220;font-weight:700}
+[data-trial]:hover{background:#fbf5e6}
+[data-trial]:disabled{opacity:.5;border-color:#d7dfea;color:#8a97a8}
+</style>
+<script>
+/* المرحلة ١٧: زرار «تجربة ١٤ يوم» في لوحة المكاتب + عرض التجربة للعميل */
+(function () {
+    'use strict';
+    function byId(id) { return document.getElementById(id); }
+    function offices() { try { return Array.isArray(adminOffices) ? adminOffices : []; } catch (e) { return []; } }
+    function find(id) { var a = offices(); for (var i = 0; i < a.length; i++) if (String(a[i].id) === String(id)) return a[i]; return null; }
+    function say(txt, bad) {
+        var s = byId('adminStatus');
+        if (!s) return;
+        s.className = bad ? 'status error' : 'status';
+        s.textContent = txt;
+    }
+    function fmt(d) {
+        var m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+        return m ? (m[3] + '/' + m[2] + '/' + m[1]) : String(d || '');
+    }
+    function decorate() {
+        var rows = document.querySelectorAll('#adminList .quote-row[data-office]');
+        Array.prototype.forEach.call(rows, function (row) {
+            var o = find(row.getAttribute('data-office'));
+            if (!o) return;
+            var whens = row.querySelectorAll('.when');
+            if (o.is_trial && o.days_left != null && whens[0]) {
+                whens[0].textContent = 'تجربة — باقي ' + o.days_left + ' يوم';
+            }
+            if (row.querySelector('[data-trial]')) return;
+            var acts = row.querySelector('.row-actions');
+            if (!acts) return;
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.setAttribute('data-trial', o.id);
+            b.textContent = o.trial_used ? 'تجربة (اتاخدت)' : 'تجربة ١٤ يوم';
+            if (o.trial_used) b.disabled = true;
+            acts.insertBefore(b, acts.firstChild);
+        });
+    }
+    async function refresh() {
+        try {
+            var res = await sb.rpc('office_admin_list');
+            if (res && res.data && res.data.ok && Array.isArray(res.data.offices)) {
+                adminOffices = res.data.offices;
+                adminToday = String(res.data.today || '').slice(0, 10);
+            }
+        } catch (e) { }
+        decorate();
+    }
+    async function run(btn) {
+        var id = btn.getAttribute('data-trial');
+        var o = find(id);
+        if (!o) return;
+        var force = false;
+        if (o.paid_active) {
+            if (!window.confirm('المكتب ده عليه اشتراك مدفوع شغال لحد ' + fmt(o.paid_until) + '.\nالتجربة هتستبدل المدة المدفوعة. تكمل؟')) return;
+            force = true;
+        } else if (o.trial_used) {
+            if (!window.confirm('المكتب ده خد تجربة قبل كده.\nمتأكد إنك عايز تديله تجربة تانية ١٤ يوم؟')) return;
+            force = true;
+        }
+        btn.disabled = true;
+        say('بفعّل التجربة…');
+        var res = null;
+        try { res = await sb.rpc('office_trial_start', { p_office_id: id, p_days: 14, p_force: force }); } catch (e) { res = null; }
+        btn.disabled = false;
+        var d = res && res.data;
+        if (!res || res.error || !d || !d.ok) {
+            var why = d && d.error;
+            if (why === 'paid') say('المكتب عليه اشتراك مدفوع. متأكد إنك عايز تستبدله؟ اضغط الزرار تاني وأكد.', true);
+            else if (why === 'used') say('المكتب خد تجربة قبل كده. اضغط الزرار تاني وأكد لو عايز تجربة تانية.', true);
+            else if (why === 'admin') say('الحساب ده مش مشرف، فمش مسموح له يفعّل تجربة.', true);
+            else say('مش قادر أفعّل التجربة دلوقتي. جرّب تاني.', true);
+            return;
+        }
+        say('اتفعلت التجربة ١٤ يوم لحد ' + fmt(d.paid_until) + '.');
+        await refresh();
+    }
+    var list = byId('adminList');
+    if (list) {
+        new MutationObserver(function () { decorate(); }).observe(list, { childList: true });
+        list.addEventListener('click', function (e) {
+            var b = e.target.closest && e.target.closest('[data-trial]');
+            if (!b) return;
+            e.preventDefault();
+            run(b);
+        }, true);
+    }
+    document.addEventListener('click', function (e) {
+        if (!e.target || !e.target.closest) return;
+        if (e.target.closest('[data-goto="admin"], [data-goto="settings"]')) setTimeout(decorate, 400);
+    }, true);
+    setTimeout(decorate, 2000);
+})();
+
+</script>
 </body>
 </html>
