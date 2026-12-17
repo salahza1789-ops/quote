@@ -27,7 +27,6 @@ h2{font-size:17px;font-weight:800;line-height:1.45}
 #gate,#codeFail{max-width:470px;margin:0 auto;padding:clamp(24px,11vh,110px) 16px 48px}
 .authcard{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:22px;padding:clamp(20px,5vw,30px);box-shadow:0 30px 70px -50px rgba(14,31,54,.7)}
 .authbrand{display:flex;align-items:center;gap:12px;margin-bottom:20px}
-.authbrand .mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(140deg,var(--navy),var(--navy-2));color:var(--gold-2);display:grid;place-items:center;font-weight:800;font-size:21px;border:1px solid rgba(200,162,74,.35);flex:none}
 .authbrand strong{display:block;font-size:17px;line-height:1.3}
 .authbrand span{display:block;font-size:12.5px;color:var(--muted)}
 #gate h1,#codeFail h1{margin-bottom:6px}
@@ -41,7 +40,6 @@ h2{font-size:17px;font-weight:800;line-height:1.45}
 .shell{display:grid;grid-template-columns:262px minmax(0,1fr);min-height:100vh}
 .sidenav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;background:linear-gradient(175deg,#0e1f36 0%,#0a1728 55%,#0c1a2c 100%);color:#dbe5f1;padding:18px 12px 14px;display:flex;flex-direction:column;gap:4px}
 .navbrand{display:flex;align-items:center;gap:10px;padding:4px 6px 14px;border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:10px}
-.navbrand .mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:17px;color:#0e1f36;background:linear-gradient(140deg,#eedfa9,#c8a24a);flex:none}
 .navbrand .nm{min-width:0}
 .navbrand .nm b{display:block;font-size:14.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .navbrand .nm span{display:block;font-size:11.5px;color:#93a6bf}
@@ -183,9 +181,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .shell{grid-template-columns:1fr}
   .sidenav{position:sticky;top:0;z-index:40;height:auto;flex-direction:row;align-items:center;gap:4px;padding:8px 10px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .sidenav::-webkit-scrollbar{display:none}
-  .navbrand{border:0;padding:0 2px 0 0;margin:0;flex:none}
-  .navbrand .nm{display:none}
-  .navbrand .mark{width:34px;height:34px;border-radius:10px;font-size:15px}
+  .navbrand{display:none}
   .navlist{flex-direction:row;gap:4px}
   .navbtn{width:auto;white-space:nowrap;padding:8px 12px;font-size:13.5px;min-height:40px;border-inline-start:0;border-bottom:3px solid transparent;border-radius:9px}
   .navbtn[aria-current="page"]{border-bottom-color:var(--gold);background:rgba(200,162,74,.18)}
@@ -238,7 +234,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  <div class="shell">
   <aside class="sidenav">
     <div class="appbrand"><img class="hlogo" src="./logo-header.svg" alt="بنيان" width="124" height="30"></div>
-    <div class="navbrand"><span class="mark" id="navMark">ع</span><div class="nm"><b id="navOffice">مكتبي</b><span>عروض أسعار التشطيب</span></div></div>
+    <div class="navbrand"><div class="nm"><b id="navOffice">مكتبي</b><span>عروض أسعار التشطيب</span></div></div>
     <nav class="navlist" id="navList" aria-label="أقسام البرنامج">
         <button type="button" class="navbtn" data-goto="dashboard" aria-current="page"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>لوحة التحكم</span></button>
         <button type="button" class="navbtn" data-goto="builder"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>عرض جديد</span></button>
@@ -2614,7 +2610,6 @@ start();
         if (!app || app.hidden) return;
         var d = collect();
         var name = officeRow && officeRow.name ? String(officeRow.name) : 'مكتبك';
-        var mark = byId('navMark'); if (mark) mark.textContent = name.trim().charAt(0) || 'ع';
         var office = byId('navOffice'); if (office) office.textContent = name;
         var hello = byId('dashHello');
         if (hello) hello.textContent = 'أهلاً، ' + name;
