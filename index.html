@@ -699,6 +699,19 @@ function docOf(style) {
         ctx.fillStyle = o.color || style.ink;
         ctx.fillText(String(s), x, at);
     }
+    function textFit(s, x, at, opts) {
+        const o = opts || {};
+        const maxW = o.maxW || 200;
+        let size = o.size || 19;
+        let str = String(s == null ? '' : s);
+        ctx.font = font(size, o.bold, o.family);
+        while (size > 9.5 && ctx.measureText(str).width > maxW) { size -= 0.5; ctx.font = font(size, o.bold, o.family); }
+        if (ctx.measureText(str).width > maxW) {
+            while (str.length > 1 && ctx.measureText(str + '…').width > maxW) str = str.slice(0, -1);
+            str = str + '…';
+        }
+        text(str, x, at, Object.assign({}, o, { size }));
+    }
     function wrap(value, w, size, bold, family) {
         ctx.font = font(size || 19, bold, family);
         const lines = [];
@@ -744,7 +757,7 @@ function docOf(style) {
         get bottom() { return bottom; },
         set bottom(v) { bottom = v; },
         set onNewPage(fn) { onNewPage = fn; },
-        page, text, wrap, rect, stroke, font,
+        page, text, wrap, textFit, rect, stroke, font,
         rule(at, color, from, to) { rect(from == null ? PAD : from, at, to == null ? CW : to, 0.8, color || style.line, 0); },
         use(target, fn) { const prev = ctx; ctx = target.getContext('2d'); try { fn(); } finally { ctx = prev; } },
         ensure(h) {
@@ -825,7 +838,7 @@ function coverLuxury(doc, ctx, info) {
         const rightSide = i % 2 === 0;
         const x = rightSide ? PAPER_W - PAD - 20 : PAPER_W / 2 - 4;
         doc.text(row.label, x, by, { size: 12, color: 'rgba(255,255,255,.55)' });
-        doc.text(row.value, x, by + 24, { size: 17, bold: true, color: '#ffffff' });
+        doc.textFit(row.value, x, by + 24, { size: 17, bold: true, color: '#ffffff', maxW: CW / 2 - 44 });
         if (!rightSide) by += 58;
     });
     doc.text(info.footer, PAPER_W - PAD - 20, PAPER_H - 62, { size: 12, color: 'rgba(255,255,255,.45)' });
@@ -878,7 +891,7 @@ function coverModern(doc, ctx, info) {
         const x = PAPER_W - PAD - cardW - i * (cardW + gap);
         doc.rect(x, cardY, cardW, 76, 'rgba(255,255,255,.1)', 16);
         doc.text(row.label, x + cardW - 14, cardY + 24, { size: 11.5, color: 'rgba(255,255,255,.62)' });
-        doc.text(row.value, x + cardW - 14, cardY + 56, { size: 16, bold: true, color: '#ffffff' });
+        doc.textFit(row.value, x + cardW - 14, cardY + 56, { size: 16, bold: true, color: '#ffffff', maxW: cardW - 28 });
     });
     doc.rect(PAD, PAPER_H - 128, CW, 0.8, S.line, 0);
     doc.text('للتواصل', PAPER_W - PAD, PAPER_H - 98, { size: 11.5, color: S.faint });
@@ -908,7 +921,7 @@ function coverArchitectural(doc, ctx, info) {
         doc.rect(PAD, y, CW, 52, i % 2 ? '#ffffff' : S.card, 0);
         doc.rect(PAD, y, CW, 0.8, S.line, 0);
         doc.text(row.label, PAPER_W - PAD - 16, y + 33, { size: 13.5, color: S.mid });
-        doc.text(row.value, PAPER_W - PAD - 190, y + 33, { size: 15.5, bold: true, color: S.ink });
+        doc.textFit(row.value, PAPER_W - PAD - 190, y + 33, { size: 15.5, bold: true, color: S.ink, maxW: 176 });
         y += 52;
     });
     doc.rect(PAD, y, CW, 0.8, S.line, 0);
@@ -1202,6 +1215,8 @@ async function drawQuote(d, photos, dateLabel, mode, brand) {
     if (!Number.isSafeInteger(result.subtotal)) throw new Error('total');
     const scenes = images.map((im, i) => (im ? { im, label: i < 2 ? 'قبل الشغل' : 'بعد الشغل' } : null)).filter(Boolean);
     const contact = [String((brand && brand.phone) || '').trim(), String((brand && brand.email) || '').trim()].filter(Boolean).join('  ·  ');
+    const validityDays = Math.round(Number(parseNum(d.validityDays)) || 0);
+    const validityShort = validityDays > 0 ? (num(validityDays) + ' يوم') : String(d.validity || '').trim();
     const info = {
         style, brand: brand || {},
         office: String(d.office || '').trim() || String((brand && brand.name) || '').trim() || 'مكتب تشطيبات',
@@ -1228,7 +1243,7 @@ async function drawQuote(d, photos, dateLabel, mode, brand) {
         rows: [
             { label: 'رقم العرض', value: String(d.quoteNo || '').trim() || '—' },
             { label: 'التاريخ', value: dateLabel },
-            { label: 'صلاحية العرض', value: String(d.validity || '').trim() },
+            { label: 'صلاحية العرض', value: validityShort },
             { label: 'قيمة العرض', value: view.showPrices ? total(result.total) : '' },
         ],
         footer: [String((brand && brand.name) || d.office || '').trim(), String((brand && brand.phone) || '').trim(), String((brand && brand.address) || '').trim()].filter(Boolean).join('  ·  '),
