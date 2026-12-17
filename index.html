@@ -279,7 +279,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <p class="hint">ابدأ من قالب جاهز، أو زوّد بنود بنفسك. سعر البيع هو اللي العميل بيشوفه، والتكلفة بتاعتك انت ومش بتظهر في ملف العميل.</p>
 <div class="chips" id="templates"></div>
 <div id="items"></div>
-<div class="actions"><button type="button" id="add">أضف بند</button></div>
+<div class="lib-add"><label class="field">أضف من المكتبة<select id="libPick"></select></label><button type="button" id="libAdd">ضيفه للعرض</button></div><div class="actions"><button type="button" id="add">أضف بند</button></div>
 <div class="totalbox"><p class="total" id="total" aria-live="polite"></p><p class="margin" id="marginLine"></p><div id="sumBox" class="sumbox"></div></div>
 <p class="status" id="itemsStatus" role="status"></p>
 </section>
@@ -327,7 +327,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       <section class="pane" data-pane="prices" hidden>
 <section class="panel" id="pricesPanel">
-<h2>قائمة أسعار الخامات والمصنعية</h2>
+<h2>مكتبة البنود والأسعار</h2><div class="lib-tools" id="libTools"><label class="field">دوّر في المكتبة<input id="libSearch" type="search" placeholder="سيراميك، دهانات، باب…"></label><label class="field">القسم<select id="libCat"><option>الكل</option></select></label><p class="small" id="libCount"></p></div>
 <p class="hint warn">الأسعار اللي تحت أمثلة تجريبية بس، مش أسعار السوق. عدّلها بأسعارك انت، وبتتحفظ على جهازك وبتستخدمها في القوالب والحصر.</p>
 <div id="prices"></div>
 <div class="actions"><button type="button" id="addPrice">أضف سعر</button><button type="button" id="seedPrices">رجّع الأمثلة</button></div>
@@ -341,9 +341,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <p class="hint">اكتب أبعاد كل غرفة، والكميات بتتحسب لوحدها، وتنزّلها بنود في العرض بضغطة.</p>
 <div id="rooms"></div>
 <div class="actions"><button type="button" id="addRoom">أضف غرفة</button></div>
-<div class="grid tight"><label class="field">زيادة الهدر %<input id="waste" inputmode="decimal"></label><label class="field">إجمالي مساحة الأرضيات<input id="floorTotal" readonly></label></div>
-<p class="hint">خصم الفتحات = مجموع مساحة الأبواب والشبابيك في حوائط الغرفة (م²). الدهان = الحوائط بعد الخصم + السقف.</p>
-<div class="chips" id="pushes"><button type="button" class="chip" data-push="floor">أضف الأرضيات</button><button type="button" class="chip" data-push="wall">أضف الحوائط</button><button type="button" class="chip" data-push="paint">أضف الدهانات</button><button type="button" class="chip" data-push="skirt">أضف الوزرة</button></div>
+<div class="grid tight"><label class="field">زيادة الهدر %<input id="waste" inputmode="decimal"></label><label class="field">إجمالي مساحة الأرضيات<input id="floorTotal" readonly></label></div><div id="takeoffTable"></div>
+<p class="hint">خصم الفتحات بيتحسب تلقائي: كل باب ١.٨٩ م² وكل شباك ١.٦٨ م²، زائد أي مساحة تكتبها في «خصم الفتحات». الدهان = الحوائط بعد الخصم + السقف، والوزرة = المحيط ناقص عرض الأبواب.</p>
+<div class="chips" id="pushes"><button type="button" class="chip" data-push="floor">أضف الأرضيات</button><button type="button" class="chip" data-push="wall">أضف الحوائط</button><button type="button" class="chip" data-push="paint">أضف الدهانات</button><button type="button" class="chip" data-push="skirt">أضف الوزرة</button><button type="button" class="chip" data-push="ceiling">أضف الأسقف</button></div><div id="takeoffPreview"></div>
 <p class="status" id="takeoffStatus" role="status"></p>
 </section>
       </section>
@@ -3238,6 +3238,328 @@ setTimeout(() => {
         updateTotal();
     }
 }, 2500);
+
+</script>
+<style>/* المرحلة ٤: المكتبة والحصر */
+.lib-tools{display:grid;grid-template-columns:1fr 190px;gap:10px;align-items:end;margin-bottom:10px}
+.lib-tools .field{margin:0}
+.lib-tools .small{grid-column:1 / -1;margin:0}
+.lib-add{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin:12px 0 4px}
+.lib-add .field{margin:0}
+.lib-add button{padding:11px 16px;border-radius:10px;border:1px solid #cfdae7;background:#fff;color:#0e1f36;font-weight:600;cursor:pointer}
+.tk-row{display:grid;grid-template-columns:1.6fr repeat(5,1fr);gap:6px;padding:7px 8px;border-bottom:1px solid #eef2f7;font-size:13px;align-items:center}
+.tk-row span:first-child{font-weight:600;color:#0e1f36}
+.tk-row span:not(:first-child){text-align:center;font-variant-numeric:tabular-nums;color:#33475b}
+.tk-head{background:#f1f5fa;border-radius:8px;font-size:12px;color:#5b6b7c}
+.tk-head span{font-weight:600;color:#5b6b7c !important}
+.tk-foot{border-bottom:0;border-top:1.5px solid #dbe3ee;font-weight:700;background:#f8fafc;border-radius:8px;margin-top:4px}
+.tk-foot span{color:#0e1f36 !important;font-weight:700}
+.push-box{margin-top:12px;border:1px solid #dbe3ee;border-radius:12px;padding:10px 12px;background:#f8fafc}
+.push-row{display:grid;grid-template-columns:1fr 92px 70px auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eef2f7}
+.push-row .push-desc{font-size:13.5px;color:#0e1f36}
+.push-row input{padding:8px;border:1px solid #cfdae7;border-radius:8px;text-align:center;font-variant-numeric:tabular-nums}
+.push-row .push-unit{font-size:12px;color:#5b6b7c;text-align:center}
+.push-row button{padding:7px 10px;border-radius:8px;border:1px solid #f0c8c3;background:#fff;color:#b42318;cursor:pointer;font-size:12.5px}
+@media (max-width:720px){
+  .lib-tools{grid-template-columns:1fr}
+  .tk-row{grid-template-columns:1.4fr repeat(5,1fr);font-size:11.5px;padding:6px 4px}
+  .push-row{grid-template-columns:1fr 76px auto}
+  .push-row .push-unit{display:none}
+}
+</style>
+<script>
+// ================= المرحلة ٤: مكتبة البنود وحصر كميات أقوى =================
+
+// ---------- حفظ أبواب وشبابيك الغرف ----------
+const _normDraft4 = normalizeDraft;
+normalizeDraft = function (value) {
+    const base = _normDraft4(value);
+    const rawRooms = Array.isArray(value && value.rooms) ? value.rooms : [];
+    base.rooms = (base.rooms || []).map((r, i) => {
+        const raw = rawRooms[i] || {};
+        return Object.assign({}, r, {
+            doors: String(raw.doors != null ? raw.doors : (r.doors == null ? '' : r.doors)),
+            windows: String(raw.windows != null ? raw.windows : (r.windows == null ? '' : r.windows)),
+        });
+    });
+    return base;
+};
+const _newRoom4 = newRoom;
+newRoom = function (name) {
+    const r = _newRoom4(name);
+    r.doors = '';
+    r.windows = '';
+    return r;
+};
+if (Array.isArray(model.rooms)) model.rooms.forEach((r) => { if (r.doors == null) r.doors = ''; if (r.windows == null) r.windows = ''; });
+
+// ---------- مساحات الغرفة ----------
+const DOOR_M2 = 1.89;   // باب ٩٠ سم × ٢١٠ سم
+const WINDOW_M2 = 1.68; // شباك ١٢٠ × ١٤٠ سم
+const DOOR_W = 0.9;
+roomCalc = function (room) {
+    const len = parseNum(room.len), wid = parseNum(room.wid), height = parseNum(room.height);
+    const doors = Math.max(0, parseNum(room.doors)), windows = Math.max(0, parseNum(room.windows));
+    const extra = Math.max(0, parseNum(room.openings));
+    const floor = len * wid;
+    const ceiling = floor;
+    const perimeter = 2 * (len + wid);
+    const openings = extra + doors * DOOR_M2 + windows * WINDOW_M2;
+    const wallGross = perimeter * height;
+    const wallNet = Math.max(0, wallGross - openings);
+    const skirting = Math.max(0, perimeter - doors * DOOR_W);
+    return { floor, ceiling, perimeter, openings, wallGross, wallNet, skirting, paint: wallNet + ceiling };
+};
+roomCalcText = function (room) {
+    const c = roomCalc(room);
+    return `أرضية ${num(round2(c.floor))} م² · سقف ${num(round2(c.ceiling))} م² · حوائط بعد خصم ${num(round2(c.openings))} م² فتحات = ${num(round2(c.wallNet))} م² · وزرة ${num(round2(c.skirting))} م · دهان ${num(round2(c.paint))} م²`;
+};
+
+const _renderRooms4 = renderRooms;
+renderRooms = function () {
+    const out = _renderRooms4.apply(this, arguments);
+    el('rooms').querySelectorAll('.room').forEach((row) => {
+        const room = model.rooms.find((x) => x.id === row.dataset.id);
+        if (!room) return;
+        const grid = row.querySelector('.grid');
+        if (grid && !grid.querySelector('[data-rkey="doors"]')) {
+            grid.insertAdjacentHTML('beforeend',
+                `<label class="field">عدد الأبواب<input value="${esc(room.doors || '')}" data-rkey="doors" inputmode="numeric" placeholder="0"></label>` +
+                `<label class="field">عدد الشبابيك<input value="${esc(room.windows || '')}" data-rkey="windows" inputmode="numeric" placeholder="0"></label>`);
+        }
+    });
+    return out;
+};
+
+const _updateRoomCalc4 = updateRoomCalc;
+updateRoomCalc = function () {
+    const out = _updateRoomCalc4.apply(this, arguments);
+    renderTakeoffTable();
+    return out;
+};
+
+function takeoffTotals() {
+    const waste = Math.min(Math.max(parseNum(model.waste), 0), 50);
+    const rooms = (model.rooms || []).map((room) => ({ room, c: roomCalc(room) })).filter((x) => x.c.floor > 0 || x.c.wallGross > 0);
+    const sum = (key) => rooms.reduce((s, x) => s + x.c[key], 0);
+    return {
+        rooms, waste,
+        floor: sum('floor'), ceiling: sum('ceiling'), wallNet: sum('wallNet'), skirting: sum('skirting'), paint: sum('paint'), perimeter: sum('perimeter'),
+        floorWaste: sum('floor') * (1 + waste / 100),
+        wallWaste: sum('wallNet') * (1 + waste / 100),
+    };
+}
+function renderTakeoffTable() {
+    const box = el('takeoffTable');
+    if (!box) return;
+    const t = takeoffTotals();
+    if (!t.rooms.length) {
+        box.innerHTML = '<p class="empty-note">اكتب أبعاد الغرف الأول، والمساحات هتظهر هنا لوحدها.</p>';
+        return;
+    }
+    const head = '<div class="tk-row tk-head"><span>الغرفة</span><span>أرضية</span><span>سقف</span><span>حوائط</span><span>وزرة</span><span>دهان</span></div>';
+    const rows = t.rooms.map((x) => `<div class="tk-row"><span>${esc(String(x.room.name || 'غرفة').trim() || 'غرفة')}</span><span>${num(round2(x.c.floor))}</span><span>${num(round2(x.c.ceiling))}</span><span>${num(round2(x.c.wallNet))}</span><span>${num(round2(x.c.skirting))}</span><span>${num(round2(x.c.paint))}</span></div>`).join('');
+    const foot = `<div class="tk-row tk-foot"><span>الإجمالي</span><span>${num(round2(t.floor))}</span><span>${num(round2(t.ceiling))}</span><span>${num(round2(t.wallNet))}</span><span>${num(round2(t.skirting))}</span><span>${num(round2(t.paint))}</span></div>`;
+    const wasteLine = t.waste > 0
+        ? `<p class="calc">مع زيادة الهدر ${num(t.waste)}%: أرضيات ${num(round2(t.floorWaste))} م² · حوائط ${num(round2(t.wallWaste))} م².</p>`
+        : '';
+    box.innerHTML = head + rows + foot + wasteLine;
+}
+
+// ---------- المعاينة قبل الإضافة للعرض ----------
+PUSH.ceiling = { cat: 'جبس', label: 'أسقف', waste: false, unit: UNITS[0], pick: (c) => c.ceiling };
+let pendingPush = [];
+
+pushTakeoff = function (kind) {
+    const cfg = PUSH[kind];
+    if (!cfg) return;
+    const rooms = model.rooms.filter((room) => roomCalc(room).floor > 0);
+    if (!rooms.length) {
+        el('takeoffStatus').textContent = 'اكتب أبعاد غرفة واحدة على الأقل الأول.';
+        return;
+    }
+    const wastePercent = Math.min(Math.max(parseNum(model.waste), 0), 50);
+    const factor = cfg.waste ? 1 + wastePercent / 100 : 1;
+    const price = priceFor(cfg.cat);
+    pendingPush = rooms
+        .map((room) => ({
+            desc: `${cfg.label} - ${String(room.name || '').trim() || 'غرفة'}`,
+            unit: cfg.unit,
+            qty: String(round2(cfg.pick(roomCalc(room)) * factor)),
+            price: price ? String(parseNum(price.price)) : '',
+            cost: price ? String(parseNum(price.cost)) : '',
+        }))
+        .filter((x) => parseNum(x.qty) > 0);
+    if (!pendingPush.length) {
+        el('takeoffStatus').textContent = 'مفيش كميات تتحسب. راجع الأبعاد.';
+        return;
+    }
+    renderPushPreview();
+    const notes = [`${pendingPush.length} بند ${cfg.label} جاهزين. راجع الكمية وعدّلها لو تحب، وبعدين اضغط «أضف للعرض».`];
+    if (price) notes.push(`السعر من: ${price.name}.`);
+    else notes.push('مفيش سعر للقسم ده في المكتبة، اكتب السعر بعد الإضافة.');
+    if (cfg.waste && wastePercent > 0) notes.push(`الكمية فيها ${num(wastePercent)}% هدر.`);
+    el('takeoffStatus').textContent = notes.join(' ');
+};
+function renderPushPreview() {
+    const box = el('takeoffPreview');
+    if (!box) return;
+    if (!pendingPush.length) { box.innerHTML = ''; return; }
+    const rows = pendingPush.map((x, i) => `<div class="push-row" data-i="${i}"><span class="push-desc">${esc(x.desc)}</span><input value="${esc(x.qty)}" data-push-qty inputmode="decimal" aria-label="كمية ${esc(x.desc)}"><span class="push-unit">${esc(x.unit)}</span><button type="button" data-push-del aria-label="امسح ${esc(x.desc)}">امسح</button></div>`).join('');
+    box.innerHTML = `<div class="push-box"><p class="small">الكميات اللي هتتضاف للعرض — عدّلها زي ما تحب:</p>${rows}<div class="actions"><button type="button" class="primary" id="pushConfirm">أضف للعرض</button><button type="button" id="pushCancel">إلغاء</button></div></div>`;
+}
+function commitPush() {
+    if (!pendingPush.length) return;
+    model.items = model.items.filter((it) => String(it.desc || '').trim() || String(it.qty || '').trim() || String(it.price || '').trim() || String(it.cost || '').trim());
+    pendingPush.forEach((x) => {
+        model.items.push({ id: newId(), desc: x.desc, unit: x.unit, qty: String(x.qty), price: String(x.price), cost: String(x.cost), mat: '' });
+    });
+    activeQuoteId = null;
+    const n = pendingPush.length;
+    pendingPush = [];
+    renderPushPreview();
+    renderRows();
+    draftEdited();
+    el('takeoffStatus').textContent = `ضفنا ${n} بند للعرض. تقدر تعدّل الكميات والأسعار في «عرض جديد».`;
+}
+document.addEventListener('click', (e) => {
+    if (!e.target || !e.target.closest) return;
+    if (e.target.closest('#pushConfirm')) { e.preventDefault(); commitPush(); return; }
+    if (e.target.closest('#pushCancel')) { e.preventDefault(); pendingPush = []; renderPushPreview(); el('takeoffStatus').textContent = 'اتلغى. مفيش حاجة اتضافت.'; return; }
+    const del = e.target.closest('[data-push-del]');
+    if (del) {
+        const row = del.closest('.push-row');
+        const i = Number(row && row.dataset.i);
+        pendingPush.splice(i, 1);
+        renderPushPreview();
+        return;
+    }
+});
+document.addEventListener('input', (e) => {
+    if (!e.target || !e.target.hasAttribute || !e.target.hasAttribute('data-push-qty')) return;
+    const row = e.target.closest('.push-row');
+    const i = Number(row && row.dataset.i);
+    if (pendingPush[i]) pendingPush[i].qty = e.target.value;
+});
+
+// ---------- المكتبة: بحث وفلتر وقسم ----------
+let libSearch = '', libCat = 'الكل';
+function libList() {
+    const q = String(libSearch || '').trim();
+    return (prices || []).filter((p) => {
+        if (libCat !== 'الكل' && p.cat !== libCat) return false;
+        if (!q) return true;
+        return String(p.name || '').includes(q) || String(p.cat || '').includes(q);
+    });
+}
+function fillLibPick() {
+    const sel = el('libPick');
+    if (!sel) return;
+    const list = (prices || []).filter((p) => String(p.name || '').trim());
+    const current = sel.value;
+    sel.innerHTML = list.length
+        ? list.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}${p.price ? ` — ${esc(total(parseNum(p.price)))}` : ''}</option>`).join('')
+        : '<option value="">المكتبة فاضية</option>';
+    if (current && list.some((p) => p.id === current)) sel.value = current;
+}
+renderPrices = function () {
+    const box = el('prices');
+    if (!box) return;
+    const list = libList();
+    const count = el('libCount');
+    if (count) count.textContent = `${num(list.length)} بند ظاهر من ${num((prices || []).length)}`;
+    if (!list.length) {
+        box.innerHTML = `<p class="empty-note">${(prices || []).length ? 'مفيش بنود مطابقة للبحث. جرّب كلمة تانية أو اختار «الكل».' : 'المكتبة فاضية. أضف بند أو ارجع الأمثلة التجريبية.'}</p>`;
+        fillLibPick();
+        return;
+    }
+    box.innerHTML = list.map((p, i) => `<div class="price-row" data-id="${p.id}"><div class="line-top"><span>${esc(p.cat)} · بند ${i + 1}</span><span class="row-tools"><button type="button" data-price-dup>نسخ</button><button type="button" data-price-del aria-label="امسح ${esc(p.name || 'بند')}">امسح</button></span></div><label class="field">اسم البند أو المصنعية<input value="${esc(p.name)}" data-pkey="name" placeholder="سيراميك أرضيات شامل التركيب"></label><div class="grid tight"><label class="field">القسم<select data-pkey="cat">${CATEGORIES.map((c) => `<option${c === p.cat ? ' selected' : ''}>${c}</option>`).join('')}</select></label><label class="field">الوحدة<select data-pkey="unit">${UNITS.map((u) => `<option${u === p.unit ? ' selected' : ''}>${u}</option>`).join('')}</select></label></div><div class="grid tight"><label class="field">تكلفة الوحدة<input value="${esc(p.cost)}" data-pkey="cost" inputmode="decimal"></label><label class="field">سعر البيع<input value="${esc(p.price)}" data-pkey="price" inputmode="decimal"></label></div><p class="calc" data-price-calc>${esc(priceCalc(p))}</p><div class="actions"><button type="button" data-price-add>أضف للعرض</button></div></div>`).join('');
+    fillLibPick();
+};
+const _savePricesSoon4 = savePricesSoon;
+el('prices').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-price-dup]');
+    if (!btn) return;
+    const row = btn.closest('.price-row');
+    const src = prices.find((p) => p.id === row.dataset.id);
+    if (!src) return;
+    prices = prices.concat([Object.assign({}, src, { id: newId() })]);
+    renderPrices();
+    savePricesSoon();
+    el('pricesStatus').textContent = 'اتنسخ بند جديد في المكتبة. عدّله زي ما تحب.';
+});
+
+const libSearchNode = el('libSearch');
+if (libSearchNode) libSearchNode.addEventListener('input', () => { libSearch = libSearchNode.value; renderPrices(); });
+const libCatNode = el('libCat');
+if (libCatNode) {
+    libCatNode.innerHTML = ['الكل'].concat(CATEGORIES).map((c) => `<option>${esc(c)}</option>`).join('');
+    libCatNode.addEventListener('change', () => { libCat = libCatNode.value; renderPrices(); });
+}
+
+// إضافة بند من المكتبة للعرض
+const libAddBtn = el('libAdd');
+if (libAddBtn) libAddBtn.addEventListener('click', () => {
+    const sel = el('libPick');
+    const p = (prices || []).find((x) => x.id === (sel && sel.value));
+    if (!p) { el('itemsStatus').textContent = 'المكتبة فاضية. ضيف بنود الأول في «مكتبة البنود».'; return; }
+    model.items = model.items.filter((it) => String(it.desc || '').trim() || String(it.qty || '').trim() || String(it.price || '').trim() || String(it.cost || '').trim());
+    model.items.push({ id: newId(), desc: p.name, unit: p.unit, qty: '1', price: String(parseNum(p.price)), cost: String(parseNum(p.cost)), mat: '' });
+    activeQuoteId = null;
+    renderRows();
+    draftEdited();
+    el('itemsStatus').textContent = `ضفنا «${p.name}» للعرض بكمية ١. عدّل الكمية تحت.`;
+});
+
+// ---------- حفظ بند من العرض في المكتبة ----------
+function guessCat(text) {
+    const t = String(text || '');
+    const map = [['دهان', 'دهانات'], ['سيراميك', 'أرضيات'], ['بورسلين', 'أرضيات'], ['باركيه', 'أرضيات'], ['رخام', 'حوائط'], ['محارة', 'محارة'], ['جبس', 'جبس'], ['باب', 'أبواب'], ['مطبخ', 'نجارة'], ['سباك', 'سباكة'], ['كهرب', 'كهرباء'], ['وزرة', 'وزرة'], ['تنظيف', 'أخرى']];
+    const hit = map.find((pair) => t.includes(pair[0]));
+    return hit ? hit[1] : 'أخرى';
+}
+const _renderRows4 = renderRows;
+renderRows = function () {
+    const out = _renderRows4.apply(this, arguments);
+    el('items').querySelectorAll('.line').forEach((row) => {
+        const tools = row.querySelector('.row-tools');
+        if (tools && !tools.querySelector('[data-save-lib]')) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.setAttribute('data-save-lib', '');
+            b.textContent = 'للمكتبة';
+            const del = tools.querySelector('[data-delete]');
+            if (del) tools.insertBefore(b, del); else tools.appendChild(b);
+        }
+    });
+    return out;
+};
+el('items').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-save-lib]');
+    if (!btn) return;
+    const row = btn.closest('.line');
+    const item = model.items.find((x) => x.id === (row && row.dataset.id));
+    if (!item) return;
+    const name = String(item.desc || '').trim();
+    if (!name) { el('itemsStatus').textContent = 'اكتب اسم البند الأول وبعدين احفظه في المكتبة.'; return; }
+    const cat = guessCat(name);
+    prices = prices.concat([{ id: newId(), name, cat, unit: item.unit || UNITS[0], cost: String(parseNum(item.cost)), price: String(parseNum(item.price)) }]);
+    renderPrices();
+    savePricesSoon();
+    el('itemsStatus').textContent = `«${name}» بقى في مكتبة البنود تحت قسم ${cat}.`;
+});
+
+const _render4 = render;
+render = function () {
+    const out = _render4.apply(this, arguments);
+    renderTakeoffTable();
+    renderPushPreview();
+    fillLibPick();
+    return out;
+};
+
+// أول تحميل
+setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
 
 </script>
 </body>
