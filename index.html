@@ -29,7 +29,7 @@ input[type=color]{padding:3px;height:44px}
 @media(min-width:780px){.line{grid-template-columns:2.4fr 1fr 1fr 1.15fr 1.15fr}}
 @media(max-width:420px){.grid.tight{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.tight .field{font-size:13px}}
 </style><main><div id="gate" hidden><header><div class="eyebrow">أداة لمكاتب التشطيب</div><h1>عرض سعر للعميل</h1><p>ادخل بحساب المكتب، وعروضك تتخزن على السيرفر وتفضل معاك على أي موبايل تدخل بيه.</p></header><section class="panel"><div class="grid" id="gateFields"><label class="field">الإيميل<input id="authEmail" type="email" dir="ltr" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"></label><label class="field">كلمة السر<input id="authPassword" type="password" dir="ltr" autocomplete="current-password"></label><label class="field" id="authNameWrap" hidden>اسم المكتب<input id="authName" autocomplete="organization"></label></div><div class="actions"><button type="button" class="primary" id="authGo">دخول</button><button type="button" id="authMode">معنديش حساب، أعمل حساب جديد</button></div><p class="status" id="authStatus" role="status"></p><p class="small" id="authHint" hidden></p></section></div><div id="codeFail" hidden><header><div class="eyebrow">أداة لمكاتب التشطيب</div><h1>لينك المكتب</h1></header><section class="panel"><p class="status error" id="codeFailText" role="status"></p><p class="small" id="codeFailHint"></p><div class="actions"><button type="button" id="codeFailRetry">جرّب اللينك تاني</button><button type="button" id="codeFailAccount">دخول بحساب المكتب</button></div></section></div><div id="app" hidden><header><div class="eyebrow">أداة لمكاتب التشطيب</div><h1>عرض سعر للعميل</h1><p>جهّز التسعير والصور في ملف PDF واحد، واحفظه وابعته للعميل على واتساب.</p><div class="actions"><button type="button" class="primary" id="save">احفظ العرض في القائمة</button><button type="button" id="example">املأ مثال بالصور</button><button type="button" id="reset">ابدأ عرض جديد</button><button type="button" id="signOut">خروج من الحساب</button></div><p class="small" id="accountLine"></p><p class="restored" id="restored" hidden></p><p class="status" id="topStatus" role="status"></p></header>
-<details class="panel" id="adminPanel" hidden><summary>المكاتب واللينكات</summary><p class="hint warn">اللينك هو المفتاح الوحيد للمكتب: أي حد معاه اللينك بيشوف عروض المكتب ده ويعدّل فيها. ابعته للمكتب بس.</p><p class="hint">كل مكتب جديد بيبدأ ١٤ يوم تجربة. لو قفلت مكتب، التطبيق بيقف للمكتب ده، لكن العروض اللي اتحفظت بتفضل في قاعدة البيانات زي ما هي، وترجع تاني أول ما تفتحه.</p><div class="grid"><label class="field">اسم مكتب جديد<input id="newOfficeName" autocomplete="organization" placeholder="مثال: مكتب النور للتشطيبات"></label></div><div class="actions"><button type="button" class="primary" id="newOfficeGo">اعمل لينك مكتب</button></div><div id="newOfficeResult" hidden><label class="field">لينك المكتب<input id="newOfficeLink" readonly dir="ltr"></label><p class="small" id="newOfficeResultName"></p><div class="actions"><button type="button" id="copyOfficeLink">انسخ اللينك</button><button type="button" id="waOfficeLink">ابعت على واتساب</button></div></div><p class="status" id="adminStatus" role="status"></p><div class="quote-list" id="adminList"></div></details><section class="panel"><h2>العروض المحفوظة</h2><div class="quote-list" id="quoteList"></div><p class="empty-note" id="quoteEmpty">لسه مفيش عروض محفوظة. كمّل العرض واضغط «احفظ العرض في القائمة».</p></section>
+<details class="panel" id="adminPanel" hidden><summary>المكاتب واللينكات</summary><p class="hint warn">اللينك هو المفتاح الوحيد للمكتب: أي حد معاه اللينك بيشوف عروض المكتب ده ويعدّل فيها. ابعته للمكتب بس.</p><p class="hint">كل مكتب جديد بيبدأ ١٤ يوم تجربة. لو قفلت مكتب، التطبيق بيقف للمكتب ده، لكن العروض اللي اتحفظت بتفضل في قاعدة البيانات زي ما هي، وترجع تاني أول ما تفتحه.</p><div class="grid"><label class="field">اسم مكتب جديد<input id="newOfficeName" autocomplete="organization" placeholder="مثال: مكتب النور للتشطيبات"></label></div><div class="actions"><button type="button" class="primary" id="newOfficeGo">اعمل لينك مكتب</button></div><div id="newOfficeResult" hidden><label class="field">لينك المكتب<input id="newOfficeLink" readonly dir="ltr"></label><p class="small" id="newOfficeResultName"></p><div class="actions"><button type="button" id="copyOfficeLink">انسخ اللينك</button><button type="button" id="waOfficeLink">ابعت على واتساب</button></div></div><p class="status" id="adminStatus" role="status"></p><div class="quote-list" id="adminList"></div><p class="hint">كود مكتب العميل بيظهر كامل مرة واحدة بس وقت إنشائه. بعد كده استخدم «انسخ اللينك» أو «واتساب» عشان تبعتهوله.</p></details><section class="panel"><h2>العروض المحفوظة</h2><div class="quote-list" id="quoteList"></div><p class="empty-note" id="quoteEmpty">لسه مفيش عروض محفوظة. كمّل العرض واضغط «احفظ العرض في القائمة».</p></section>
 <section class="panel"><h2>بيانات العرض</h2><div class="grid" id="fields"><label class="field">اسم المكتب<input id="office" autocomplete="organization"></label><label class="field">اسم العميل<input id="client"></label><label class="field">رقم الموبايل<input id="phone" inputmode="tel" dir="ltr"></label><label class="field">المشروع أو العنوان<input id="project"></label></div></section>
 <details class="panel" id="brandPanel"><summary>هوية المكتب في ملف الـPDF</summary>
 <p class="hint">اللوجو واللون وبيانات التواصل والتوقيع، كلهم بيظهروا في ملف العميل.</p>
@@ -1618,6 +1618,10 @@ function shareWhatsApp(code, name) {
     const msg = 'لينك ' + (name || 'المكتب') + ' على أداة عرض السعر:\n' + officeLink(code) + '\n\nافتحه من المتصفح على الموبايل، مفيش تسجيل ولا كلمة سر.';
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
 }
+function shownLink(o) {
+    if (o.is_mine) return officeLink(o.code);
+    return location.origin + location.pathname + '?c=\u2022\u2022\u2022\u2022' + String(o.code || '').slice(-4);
+}
 function renderAdmin() {
     const list = el('adminList');
     if (!adminOffices.length) { list.innerHTML = '<p class="empty-note">لسه مفيش مكاتب. اكتب اسم مكتب واضغط «اعمل لينك مكتب».</p>'; return; }
@@ -1627,7 +1631,7 @@ function renderAdmin() {
         if (o.code) {
             buttons.push(`<button type="button" data-copy="${esc(o.code)}">انسخ اللينك</button>`);
             buttons.push(`<button type="button" data-wa="${esc(o.code)}" data-name="${esc(o.name || '')}">واتساب</button>`);
-            buttons.push(`<button type="button" data-preview="${esc(o.code)}">افتح</button>`);
+            if (o.is_mine) buttons.push(`<button type="button" data-preview="${esc(o.code)}">افتح</button>`);
         } else {
             buttons.push(`<button type="button" data-make="${esc(o.id)}">اعمل لينك</button>`);
         }
@@ -1636,7 +1640,7 @@ function renderAdmin() {
         buttons.push(`<button type="button" data-extend="${esc(o.id)}" data-days="30">+٣٠ يوم</button>`);
         return `<div class="quote-row" data-office="${esc(o.id)}"><span class="meta"><span class="who">${esc(o.name || 'بدون اسم')}${o.is_mine ? ' (مكتبك)' : ''}</span>`
             + `<span class="when">${esc(st.label)} · ${esc(String(o.quote_count || 0))} عرض</span>`
-            + `<span class="when" dir="ltr">${esc(o.code ? officeLink(o.code) : 'مفيش لينك لسه')}</span></span>`
+            + `<span class="when" dir="ltr">${esc(o.code ? shownLink(o) : 'مفيش لينك لسه')}</span></span>`
             + `<span class="row-actions">${buttons.join('')}</span></div>`;
     }).join('');
 }
