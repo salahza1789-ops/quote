@@ -24,11 +24,11 @@ details.panel[open]>summary{margin-bottom:12px}
 input[type=color]{padding:3px;height:44px}
 .totalbox{background:var(--wash);border-radius:9px;padding:10px 12px;margin-block:12px 0;display:grid;gap:3px}
 .totalbox .total{background:none;padding:0;font-size:17px;color:var(--teal)}
-.totalbox .margin{font-size:14px;color:var(--muted);margin:0}
+.totalbox .margin{font-size:14px;color:var(--muted);margin:0}#gate{max-width:430px;margin:0 auto;padding:22px 14px 40px}#gate header{padding:0 0 12px}#gate h1{font-size:clamp(25px,6vw,33px)}#gate .panel{padding:16px}#gate .actions{display:grid;grid-template-columns:1fr;gap:8px;margin-block:14px 0}#gate .actions button{width:100%}#gate .status{min-height:22px}
 .field input[readonly]{background:#f1f5f1;color:var(--muted)}
 @media(min-width:780px){.line{grid-template-columns:2.4fr 1fr 1fr 1.15fr 1.15fr}}
 @media(max-width:420px){.grid.tight{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.tight .field{font-size:13px}}
-</style><main><div id="app"><header><div class="eyebrow">أداة لمكاتب التشطيب</div><h1>عرض سعر للعميل</h1><p>جهّز التسعير والصور في ملف PDF واحد، واحفظه وابعته للعميل على واتساب.</p><div class="actions"><button type="button" class="primary" id="save">احفظ العرض في القائمة</button><button type="button" id="example">املأ مثال بالصور</button><button type="button" id="reset">ابدأ عرض جديد</button></div><p class="restored" id="restored" hidden></p><p class="status" id="topStatus" role="status"></p></header>
+</style><main><div id="gate" hidden><header><div class="eyebrow">أداة لمكاتب التشطيب</div><h1>عرض سعر للعميل</h1><p>ادخل بحساب المكتب، وعروضك تتخزن على السيرفر وتفضل معاك على أي موبايل تدخل بيه.</p></header><section class="panel"><div class="grid" id="gateFields"><label class="field">الإيميل<input id="authEmail" type="email" dir="ltr" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"></label><label class="field">كلمة السر<input id="authPassword" type="password" dir="ltr" autocomplete="current-password"></label><label class="field" id="authNameWrap" hidden>اسم المكتب<input id="authName" autocomplete="organization"></label></div><div class="actions"><button type="button" class="primary" id="authGo">دخول</button><button type="button" id="authMode">معنديش حساب، أعمل حساب جديد</button></div><p class="status" id="authStatus" role="status"></p><p class="small" id="authHint" hidden></p></section></div><div id="app" hidden><header><div class="eyebrow">أداة لمكاتب التشطيب</div><h1>عرض سعر للعميل</h1><p>جهّز التسعير والصور في ملف PDF واحد، واحفظه وابعته للعميل على واتساب.</p><div class="actions"><button type="button" class="primary" id="save">احفظ العرض في القائمة</button><button type="button" id="example">املأ مثال بالصور</button><button type="button" id="reset">ابدأ عرض جديد</button><button type="button" id="signOut">خروج من الحساب</button></div><p class="small" id="accountLine"></p><p class="restored" id="restored" hidden></p><p class="status" id="topStatus" role="status"></p></header>
 <section class="panel"><h2>العروض المحفوظة</h2><div class="quote-list" id="quoteList"></div><p class="empty-note" id="quoteEmpty">لسه مفيش عروض محفوظة. كمّل العرض واضغط «احفظ العرض في القائمة».</p></section>
 <section class="panel"><h2>بيانات العرض</h2><div class="grid" id="fields"><label class="field">اسم المكتب<input id="office" autocomplete="organization"></label><label class="field">اسم العميل<input id="client"></label><label class="field">رقم الموبايل<input id="phone" inputmode="tel" dir="ltr"></label><label class="field">المشروع أو العنوان<input id="project"></label></div></section>
 <details class="panel" id="brandPanel"><summary>هوية المكتب في ملف الـPDF</summary>
@@ -38,6 +38,7 @@ input[type=color]{padding:3px;height:44px}
 <div class="swatch-wrap"><p class="hint">لون المكتب</p><div class="chips" id="colorChips"></div><label class="field">لون تاني<input type="color" id="brandColor"></label></div>
 </div>
 <div class="grid">
+<label class="field">اسم المكتب<input id="brandName" autocomplete="organization"></label>
 <label class="field">موبايل المكتب<input id="brandPhone" inputmode="tel" dir="ltr"></label>
 <label class="field">العنوان<input id="brandAddress"></label>
 <label class="field">الإيميل (لو تحب)<input id="brandEmail" dir="ltr" inputmode="email"></label>
@@ -71,8 +72,9 @@ input[type=color]{padding:3px;height:44px}
 </details>
 <section class="panel"><h2>صور قبل وبعد من أعمال سابقة</h2><div class="photos" id="photos"></div><p class="small">الصور دي بتظهر في ملف العميل مع الأسعار.</p></section>
 <section class="panel"><h2>الخصم والملاحظات</h2><div class="grid"><label class="field">نوع الخصم<select id="discountMode"><option value="none">بدون</option><option value="percent">نسبة مئوية</option><option value="amount">مبلغ بالجنيه</option></select></label><label class="field">قيمة الخصم<input id="discountValue" inputmode="decimal" disabled></label></div><label class="field">ملاحظات للعميل<textarea id="notes" rows="3"></textarea></label></section>
-<section class="panel"><h2>صدّر العرض</h2><p class="small">لو عدّلت العرض بعد ما حفظته، نزّل ملف جديد قبل ما تبعته. بيانات العرض بتتحفظ على جهازك بس، ومش بتترفع على أي موقع.</p><div class="actions"><button type="button" class="primary" id="pdf">نزّل ملف PDF</button><button type="button" id="png">نزّل العرض كصورة</button></div><p class="status" id="status" role="status"></p></section></div>
-<section class="panel" id="blocked" hidden><h2>اللينك مش مفعّل</h2><p class="small">اللينك ده مش شغال. كلّم المكتب اللي باعك الأداة وابعتهوله يفعّلهولك.</p></section></main>
+<section class="panel"><h2>صدّر العرض</h2><p class="small">لو عدّلت العرض بعد ما حفظته، نزّل ملف جديد قبل ما تبعته. بيانات العرض بتتحفظ على جهازك، وبتترفع كمان على سيرفر المكتب في حسابك، فتلاقيها على أي موبايل تدخل بيه.</p><div class="actions"><button type="button" class="primary" id="pdf">نزّل ملف PDF</button><button type="button" id="png">نزّل العرض كصورة</button></div><p class="status" id="status" role="status"></p></section></div>
+</main>
+<script src="supabase.js"></script>
 <script>
 const UNITS = ['متر مربع', 'متر طولي', 'عدد', 'بند'];
 const CATEGORIES = ['أرضيات', 'حوائط', 'دهانات', 'محارة', 'جبس', 'أبواب', 'نجارة', 'سباكة', 'كهرباء', 'وزرة', 'أخرى'];
@@ -629,43 +631,92 @@ const sampleImages = ['data:image/webp;base64,UklGRpj7AABXRUJQVlA4IIz7AAAwpQOdAS
 let model = {...EMPTY_DRAFT, items:[newItem()], rooms:[newRoom('صالة')]}, pictures = [null,null,null,null], imagePending = 0;
 let brand = {...DEFAULT_BRAND}, prices = seedPrices(), brandTimer = 0, priceTimer = 0;
 const SWATCHES = ['#145a4c','#1f3a5f','#7a1f2b','#5b6b1f','#3f3f46','#8a5a1f'];
-// ---------- أكواد المكاتب ----------
-// كل مكتب بياخد كود لوحده، واللينك بتاعه بيبقى: ?office=الكود
-// عشان تضيف مكتب: زوّد سطر هنا وانشر الصفحة تاني. عشان توقف مكتب: امسح سطره وانشر.
-const OFFICE_CODES = [
-    { code: 'salah', name: 'صالح' }, // كودك الشخصي، ده لينكك انت
-    { code: 'demo', name: 'تجربة' }, // كود تجربة للعرض على مكتب لسه ما دفعش
-    { code: 'nour2026', name: 'مكتب النور للتشطيبات' },
-];
-const ACCESS_KEY = 'quote-tool:office';
-let office = null;
-function findOffice(raw) {
-    const code = String(raw || '').trim().toLowerCase();
-    if (!code) return null;
-    return OFFICE_CODES.find((o) => String(o.code).toLowerCase() === code) || null;
+// ---------- الحساب على السيرفر ----------
+// كل مكتب بيعمل حساب بإيميل وكلمة سر. البيانات بتتحفظ على Supabase، وكل حساب بيشوف بياناته هو بس.
+const SB_URL = 'https://ygagcpnzqnvopssahyal.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlnYWdjcG56cW52b3Bzc2FoeWFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NTk2MjEsImV4cCI6MjExMzAzNTYyMX0.PZ5KJpGuuoIQ79Fjr0J_2JUfxfMERQjfdUjtece6Y7M';
+const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+let session = null, officeRow = null, officeKey = '', entered = false, officeTimer = 0, lastSyncError = '';
+function newUuid() {
+    if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        return (c === 'x' ? r : ((r & 0x3) | 0x8)).toString(16);
+    });
 }
-function resolveOffice() {
-    let param = '';
-    try { param = new URLSearchParams(location.search).get('office') || ''; } catch (e) { param = ''; }
-    let found = param ? findOffice(param) : null;
-    if (!param) {
-        try { found = findOffice(localStorage.getItem(ACCESS_KEY)); } catch (e) { found = null; }
+function authMessage(err) {
+    const raw = String((err && (err.message || err.error_description || err.msg)) || err || '');
+    const low = raw.toLowerCase();
+    if (!low) return 'حصلت مشكلة. جرّب تاني.';
+    if (low.indexOf('invalid login') >= 0) return 'الإيميل أو كلمة السر غلط.';
+    if (low.indexOf('not confirmed') >= 0) return 'لازم تأكّد إيميلك الأول من اللينك اللي بعتناهولك.';
+    if (low.indexOf('already registered') >= 0 || low.indexOf('already exists') >= 0) return 'الإيميل ده معمول بيه حساب. اضغط «دخول».';
+    if (low.indexOf('password should be') >= 0 || low.indexOf('weak password') >= 0) return 'كلمة السر قصيرة. خليها ٦ حروف أو أكتر.';
+    if (low.indexOf('rate limit') >= 0 || low.indexOf('too many') >= 0) return 'جرّبت كتير في وقت قصير. استنى دقيقة وجرّب تاني.';
+    if (low.indexOf('email address') >= 0 || low.indexOf('validate email') >= 0) return 'الإيميل مش مظبوط. اكتبه صح.';
+    if (low.indexOf('failed to fetch') >= 0 || low.indexOf('network') >= 0) return 'مفيش نت. اتأكد من الاتصال وجرّب تاني.';
+    return 'حصلت مشكلة: ' + raw;
+}
+async function ensureOffice() {
+    const uid = session.user.id;
+    const first = await sb.from('offices').select('*').eq('owner', uid).maybeSingle();
+    if (first.error) throw first.error;
+    let row = first.data;
+    if (!row) {
+        const meta = session.user.user_metadata || {};
+        const wanted = String(meta.office_name || '').trim() || 'مكتبي';
+        const ins = await sb.from('offices').insert({ owner: uid, name: wanted }).select('*').maybeSingle();
+        if (ins.error) {
+            const again = await sb.from('offices').select('*').eq('owner', uid).maybeSingle();
+            if (again.error || !again.data) throw ins.error;
+            row = again.data;
+        } else {
+            row = ins.data;
+        }
     }
-    if (!found) return null;
-    try { localStorage.setItem(ACCESS_KEY, found.code); } catch (e) { /* مفيش تخزين */ }
-    if (!param) {
-        try {
-            const u = new URL(location.href);
-            u.searchParams.set('office', found.code);
-            history.replaceState(null, '', u);
-        } catch (e) { /* مش مشكلة */ }
-    }
-    return found;
+    officeRow = row;
+    officeKey = String(row.id);
+    return row;
+}
+async function pushQuote(q) {
+    if (!session || !officeRow) return false;
+    if (!q.remoteId) q.remoteId = newUuid();
+    const draft = normalizeDraft(q.model);
+    const row = {
+        id: q.remoteId,
+        office_id: officeRow.id,
+        client_name: String(draft.client || '').trim() || null,
+        total: totals(draft).total,
+        data: { model: q.model, pictures: q.pictures || [null, null, null, null] },
+        updated_at: new Date().toISOString(),
+    };
+    const res = await sb.from('quotes').upsert(row, { onConflict: 'id' });
+    if (res.error) { lastSyncError = res.error.message || 'sync'; return false; }
+    lastSyncError = '';
+    return true;
+}
+function saveOfficeSoon() {
+    clearTimeout(officeTimer);
+    officeTimer = setTimeout(() => { pushOffice(); }, 700);
+}
+async function pushOffice() {
+    if (!session || !officeRow) return false;
+    const patch = {
+        name: String(officeRow.name || '').trim() || 'مكتبي',
+        logo_url: brand.logo || null,
+        color: brand.color || DEFAULT_BRAND.color,
+        phone: brand.phone || null,
+        address: brand.address || null,
+    };
+    const res = await sb.from('offices').update(patch).eq('id', officeRow.id);
+    if (res.error) { lastSyncError = res.error.message || 'sync'; return false; }
+    Object.assign(officeRow, patch);
+    return true;
 }
 
 // ---------- الحفظ على الجهاز ----------
 const DB_NAME = 'quote-tool', DB_STORE = 'kv';
-function keyFor(base) { return office ? `${base}:${office.code}` : base; }
+function keyFor(base) { return officeKey ? `${base}:${officeKey}` : base; }
 let storageReady = false, saveTimer = 0, photoTimer = 0, activeQuoteId = null, savedQuotes = [];
 let dbPromise = null;
 function openDb() {
@@ -702,7 +753,7 @@ async function dbSet(key, value) {
 function cloneModel(m) { return JSON.parse(JSON.stringify(m)); }
 function hasContent(m, pics) {
     if (!m) return false;
-    const ownName = office ? String(office.name || '').trim() : '';
+    const ownName = officeRow ? String(officeRow.name || '').trim() : '';
     const officeText = String(m.office || '').trim();
     if (officeText && officeText !== ownName) return true;
     if (['client', 'phone', 'project', 'notes'].some((k) => String(m[k] || '').trim())) return true;
@@ -816,11 +867,36 @@ function renderQuotes() {
     el('quoteEmpty').hidden = savedQuotes.length > 0;
 }
 async function refreshQuotes() {
+    let local = [];
     try {
         const rec = await dbGet(keyFor('quotes'));
-        savedQuotes = Array.isArray(rec && rec.items) ? rec.items.filter((q) => q && q.id && q.model) : [];
-    } catch (e) { savedQuotes = []; }
+        local = Array.isArray(rec && rec.items) ? rec.items.filter((q) => q && q.id && q.model) : [];
+    } catch (e) { local = []; }
+    let remote = [];
+    if (session && officeRow) {
+        const res = await sb.from('quotes').select('id,client_name,total,data,updated_at').order('updated_at', { ascending: false });
+        if (res.error) {
+            lastSyncError = res.error.message || 'sync';
+        } else if (Array.isArray(res.data)) {
+            remote = res.data.map((row) => ({
+                id: row.id,
+                remoteId: row.id,
+                savedAt: Date.parse(row.updated_at) || Date.now(),
+                model: normalizeDraft((row.data && row.data.model) || {}),
+                pictures: normalizePictures(row.data && row.data.pictures),
+            }));
+        }
+    }
+    const map = new Map();
+    local.forEach((q) => { map.set(q.remoteId || q.id, { ...q }); });
+    remote.forEach((q) => {
+        const prev = map.get(q.remoteId);
+        if (!prev) { map.set(q.remoteId, q); return; }
+        if ((q.savedAt || 0) >= (prev.savedAt || 0)) map.set(q.remoteId, { ...q, id: prev.id });
+    });
+    savedQuotes = Array.from(map.values()).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
     renderQuotes();
+    try { await dbSet(keyFor('quotes'), { items: savedQuotes }); } catch (e) { /* لا شيء */ }
 }
 function topStatus(message, error) {
     const node = el('topStatus');
@@ -831,7 +907,8 @@ async function saveCurrentQuote() {
     if (imagePending) { topStatus('استنى الصور تجهز الأول.', true); return; }
     if (!hasContent(model, pictures)) { topStatus('العرض فاضي. اكتب بياناته الأول وبعدين احفظه.', true); return; }
     if (!String(model.client || '').trim()) { topStatus('اكتب اسم العميل الأول عشان تلاقي العرض في القائمة بعدين.', true); return; }
-    const snapshot = { id: activeQuoteId || newId(), savedAt: Date.now(), model: cloneModel(model), pictures: pictures.slice() };
+    const previous = activeQuoteId ? savedQuotes.find((q) => q.id === activeQuoteId) : null;
+    const snapshot = { id: activeQuoteId || newId(), remoteId: previous ? previous.remoteId : null, savedAt: Date.now(), model: cloneModel(model), pictures: pictures.slice() };
     const next = [snapshot, ...savedQuotes.filter((q) => q.id !== snapshot.id)].sort((a, b) => b.savedAt - a.savedAt);
     try {
         await dbSet(keyFor('quotes'), { items: next });
@@ -843,7 +920,12 @@ async function saveCurrentQuote() {
         saveDraftPhotos().catch(() => {});
     } catch (e) {
         topStatus('مساحة الحفظ على الجهاز مش كافية. امسح عرض قديم من القائمة وجرّب تاني.', true);
+        return;
     }
+    const synced = await pushQuote(snapshot);
+    try { await dbSet(keyFor('quotes'), { items: savedQuotes }); } catch (e) { /* لا شيء */ }
+    if (synced) topStatus(`اتحفظ في القائمة وعلى السيرفر: ${String(model.client).trim()}`);
+    else topStatus('اتحفظ على الجهاز. السيرفر مش متاح دلوقتي، وهنرفعه أول ما يرجع.', true);
 }
 function openQuote(id) {
     const q = savedQuotes.find((x) => x.id === id);
@@ -873,6 +955,11 @@ async function deleteQuote(id) {
         topStatus(`اتمسح من القائمة: ${who}`);
     } catch (e) {
         topStatus('مش قادر أمسح دلوقتي. جرّب تاني.', true);
+        return;
+    }
+    if (q.remoteId && session) {
+        const res = await sb.from('quotes').delete().eq('id', q.remoteId);
+        if (res.error) topStatus('اتمسح من الجهاز، لكن مش قادر أمسحه من السيرفر. جرّب تاني.', true);
     }
 }
 // ---------- ألوان المكتب ----------
@@ -1079,6 +1166,7 @@ function renderBrand() {
     el('brandEmail').value = brand.email;
     el('brandSignature').value = brand.signature;
     el('brandTitle').value = brand.title;
+    el('brandName').value = officeRow ? String(officeRow.name || '') : '';
     applyAccent();
 }
 function applyAccent() {
@@ -1088,7 +1176,7 @@ function applyAccent() {
 }
 function saveBrandSoon() {
     clearTimeout(brandTimer);
-    brandTimer = setTimeout(() => { if (storageReady) dbSet(keyFor('brand'), { value: brand, savedAt: Date.now() }).catch(() => {}); }, 400);
+    brandTimer = setTimeout(() => { if (storageReady) dbSet(keyFor('brand'), { value: brand, savedAt: Date.now() }).catch(() => {}); saveOfficeSoon(); }, 400);
 }
 async function compressLogo(file) {
     const dataUrl = await readDataUrl(file);
@@ -1131,6 +1219,53 @@ async function loadBrandAndPrices() {
         brand = { ...DEFAULT_BRAND };
         prices = seedPrices();
     }
+    if (officeRow) {
+        brand = normalizeBrand({
+            ...brand,
+            logo: officeRow.logo_url || brand.logo,
+            color: officeRow.color || brand.color,
+            phone: officeRow.phone || brand.phone,
+            address: officeRow.address || brand.address,
+        });
+        dbSet(keyFor('brand'), { value: brand, savedAt: Date.now() }).catch(() => {});
+        if ((!officeRow.logo_url && brand.logo) || (!officeRow.phone && brand.phone) || (!officeRow.address && brand.address)) saveOfficeSoon();
+    }
+}
+async function migrateLocalQuotes() {
+    if (!session || !officeRow) return;
+    try {
+        const rec = await dbGet(keyFor('quotes'));
+        if (rec && Array.isArray(rec.items)) savedQuotes = rec.items.filter((q) => q && q.id && q.model);
+    } catch (e) { /* لا شيء */ }
+    let keys = [];
+    try {
+        const db = await openDb();
+        keys = await new Promise((resolve, reject) => {
+            const tx = db.transaction(DB_STORE, 'readonly');
+            const req = tx.objectStore(DB_STORE).getAllKeys();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+        });
+    } catch (e) { return; }
+    const known = new Set(savedQuotes.filter((q) => q.remoteId).map((q) => q.remoteId));
+    let changed = false;
+    for (const key of keys) {
+        if (typeof key !== 'string' || key.indexOf('quotes') !== 0) continue;
+        let old = null;
+        try { old = await dbGet(key); } catch (e) { continue; }
+        const items = Array.isArray(old && old.items) ? old.items : [];
+        for (const item of items) {
+            if (!item || !item.id || !item.model) continue;
+            if (item.remoteId && known.has(item.remoteId)) continue;
+            const q = { ...item };
+            if (await pushQuote(q)) { known.add(q.remoteId); savedQuotes.push(q); changed = true; }
+        }
+    }
+    if (changed) {
+        savedQuotes.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+        try { await dbSet(keyFor('quotes'), { items: savedQuotes }); } catch (e) { /* لا شيء */ }
+        renderQuotes();
+    }
 }
 async function initStorage() {
     try { await openDb(); storageReady = true; } catch (e) { storageReady = false; }
@@ -1144,8 +1279,10 @@ async function initStorage() {
     }
     await loadBrandAndPrices();
     render();
+    await migrateLocalQuotes();
     await refreshQuotes();
     await restoreDraft();
+    if (lastSyncError) topStatus('الشغل محفوظ على الجهاز. السيرفر مش متاح دلوقتي، والجديد هيرفع أول ما يرجع.', true);
 }
 // ---------- الأحداث ----------
 renderTemplates();
@@ -1184,6 +1321,7 @@ el('brandColor').addEventListener('input', () => { brand.color = el('brandColor'
     const key = { brandPhone: 'phone', brandAddress: 'address', brandEmail: 'email', brandSignature: 'signature', brandTitle: 'title' }[id];
     el(id).addEventListener('input', () => { brand[key] = el(id).value; saveBrandSoon(); });
 });
+el('brandName').addEventListener('input', () => { if (!officeRow) return; officeRow.name = el('brandName').value; saveOfficeSoon(); });
 el('logoPick').addEventListener('click', () => el('logoInput').click());
 el('logoInput').addEventListener('change', async () => {
     const file = el('logoInput').files ? el('logoInput').files[0] : null;
@@ -1208,20 +1346,101 @@ el('png').addEventListener('click', () => clientFile('png'));
 el('save').addEventListener('click', () => { saveCurrentQuote(); });
 el('quoteList').addEventListener('click', e => { const row = e.target.closest('.quote-row'); if (!row) return; if (e.target.closest('[data-open]')) openQuote(row.dataset.id); else if (e.target.closest('[data-del]')) deleteQuote(row.dataset.id); });
 render();
-async function start() {
-    office = resolveOffice();
-    if (!office) {
-        el('app').hidden = true;
-        el('blocked').hidden = false;
+let authMode = 'signin';
+function setAuthMode(mode) {
+    authMode = mode;
+    el('authNameWrap').hidden = mode !== 'signup';
+    el('authGo').textContent = mode === 'signup' ? 'اعمل الحساب' : 'دخول';
+    el('authMode').textContent = mode === 'signup' ? 'عندي حساب، أدخل' : 'معنديش حساب، أعمل حساب جديد';
+    el('authStatus').textContent = '';
+    el('authHint').hidden = true;
+}
+function gateStatus(message, error) {
+    const node = el('authStatus');
+    node.className = error ? 'status error' : 'status';
+    node.textContent = message || '';
+}
+function showGate(message) {
+    el('app').hidden = true;
+    el('gate').hidden = false;
+    if (message) gateStatus(message, true);
+}
+async function submitAuth() {
+    const email = String(el('authEmail').value || '').trim();
+    const password = String(el('authPassword').value || '');
+    const officeName = String(el('authName').value || '').trim();
+    if (!email || email.indexOf('@') < 1) { gateStatus('اكتب إيميل صح.', true); return; }
+    if (password.length < 6) { gateStatus('كلمة السر ٦ حروف على الأقل.', true); return; }
+    if (authMode === 'signup' && !officeName) { gateStatus('اكتب اسم المكتب.', true); return; }
+    el('authGo').disabled = true;
+    gateStatus(authMode === 'signup' ? 'بنعمل الحساب…' : 'بندخل…');
+    try {
+        if (authMode === 'signup') {
+            const res = await sb.auth.signUp({
+                email,
+                password,
+                options: { data: { office_name: officeName }, emailRedirectTo: location.origin + location.pathname },
+            });
+            if (res.error) { gateStatus(authMessage(res.error), true); return; }
+            if (res.data && res.data.session) { session = res.data.session; await enterApp(); return; }
+            setAuthMode('signin');
+            gateStatus('الحساب اتعمل. بعتنالك لينك تأكيد على الإيميل، افتحه وبعدها اضغط «دخول».');
+            el('authHint').hidden = false;
+            el('authHint').textContent = 'لو ملقيتش الإيميل، بص في مجلد السبام أو «كل الرسائل».';
+        } else {
+            const res = await sb.auth.signInWithPassword({ email, password });
+            if (res.error) { gateStatus(authMessage(res.error), true); return; }
+            session = res.data.session;
+            await enterApp();
+        }
+    } catch (e) {
+        gateStatus(authMessage(e), true);
+    } finally {
+        el('authGo').disabled = false;
+    }
+}
+async function enterApp() {
+    if (entered) return;
+    entered = true;
+    el('gate').hidden = true;
+    el('app').hidden = false;
+    try {
+        await ensureOffice();
+    } catch (e) {
+        entered = false;
+        showGate(authMessage(e));
         return;
     }
-    el('blocked').hidden = true;
-    el('app').hidden = false;
-    if (!String(model.office || '').trim()) {
-        model.office = office.name;
-        el('office').value = office.name;
-    }
+    el('accountLine').textContent = `الحساب: ${session.user.email || ''}`;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* مش مشكلة */ }
+    if (!String(model.office || '').trim()) { model.office = String(officeRow.name || ''); el('office').value = model.office; }
     await initStorage();
+}
+el('authGo').addEventListener('click', submitAuth);
+el('authMode').addEventListener('click', () => setAuthMode(authMode === 'signup' ? 'signin' : 'signup'));
+el('authPassword').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAuth(); });
+el('authEmail').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAuth(); });
+el('signOut').addEventListener('click', async () => {
+    if (!confirm('تخرج من الحساب على الجهاز ده؟ العروض بتفضل محفوظة على السيرفر.')) return;
+    flushDraft();
+    try { await sb.auth.signOut(); } catch (e) { /* مش مشكلة */ }
+    location.reload();
+});
+sb.auth.onAuthStateChange((event, next) => {
+    session = next || null;
+    if (event === 'SIGNED_OUT') { if (entered) location.reload(); return; }
+    if (session && !entered) enterApp();
+});
+async function start() {
+    setAuthMode('signin');
+    let current = null;
+    try {
+        const res = await sb.auth.getSession();
+        current = res && res.data ? res.data.session : null;
+    } catch (e) { current = null; }
+    session = current;
+    if (!session) { showGate(); return; }
+    await enterApp();
 }
 start();
 </script></html>
