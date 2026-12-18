@@ -116,6 +116,20 @@
   .skeleton{padding:26px 20px}
   .sk{height:14px; border-radius:7px; background:#eef2f7; margin-bottom:10px; animation:p 1.2s infinite ease-in-out}
   @keyframes p{0%,100%{opacity:.55}50%{opacity:1}}
+  .unit-inline{display:none}
+  @media(max-width:560px){
+    table.items{table-layout:fixed; font-size:12.5px}
+    table.items th{font-size:11px; padding:7px 3px}
+    table.items td{padding:8px 3px}
+    .c-num{width:18px}
+    .c-qty{width:34px}
+    .c-unit{display:none}
+    .c-price{width:58px}
+    .c-total{width:66px}
+    .c-desc{word-break:break-word; line-height:1.55}
+    .unit-inline{display:block; font-size:10.5px; color:#7b8a9b; margin-top:2px}
+    table.items td.num, table.items th.num{font-size:11.5px}
+  }
   @media(min-width:721px){
     body{padding:26px 20px 60px}
     .bar{position:static; box-shadow:none; border-top:0; background:transparent; padding:16px 0 0}
@@ -165,6 +179,16 @@
                      .replace(/[^\d.\-]/g, '');
     var n = parseFloat(s);
     return isFinite(n) ? n : 0;
+  }
+  // وصف المكتب بس — ممنوع أي براندنج للبرنامج يظهر في صفحة العميل
+  var APP_WORDS = ['برنامج عروض أسعار التشطيبات', 'برنامج عروض الأسعار', 'برنامج عروض اسعار', 'بنيان'];
+  function officeSub(t) {
+    var v = String(t || '').trim();
+    if (!v) return '';
+    for (var i = 0; i < APP_WORDS.length; i++) {
+      if (v.indexOf(APP_WORDS[i]) >= 0) return '';
+    }
+    return v;
   }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -239,7 +263,9 @@
     var rate = Math.max(0, parseNum(q.taxRate));
     var tax = rate > 0 ? Math.round((beforeTax * rate) / 100) : 0;
     var computed = beforeTax + tax;
-    var total = typeof q.total === 'number' && isFinite(q.total) ? q.total : computed;
+    // الإجمالي بيتحسب من البنود المعروضة نفسها عشان الأرقام تفضل مترابطة،
+    // والقيمة المخزنة بتستخدم بس لو العرض مفيهوش بنود.
+    var total = lines.length ? computed : (typeof q.total === 'number' && isFinite(q.total) ? q.total : computed);
     return { lines: lines, subtotal: subtotal, discount: discount, expenses: expenses, tax: tax, rate: rate, total: total };
   }
 
@@ -270,18 +296,20 @@
 
     var itemsHtml = r.lines.map(function (l, i) {
       return '<tr>'
-        + '<td class="num">' + (i + 1) + '</td>'
-        + '<td>' + esc(l.desc) + '</td>'
-        + (q.showQty === false ? '' : '<td class="num">' + (l.qty ? num(l.qty) : '—') + '</td>')
-        + (q.showQty === false ? '' : '<td>' + esc(l.unit || '') + '</td>')
-        + (q.showPrices === false ? '' : '<td class="num">' + money(l.price) + '</td>')
-        + (q.showPrices === false ? '' : '<td class="num">' + money(l.total) + '</td>')
+        + '<td class="num c-num">' + (i + 1) + '</td>'
+        + '<td class="c-desc">' + esc(l.desc)
+        + (q.showQty === false ? '' : '<span class="unit-inline">' + esc(l.unit || '') + '</span>')
+        + '</td>'
+        + (q.showQty === false ? '' : '<td class="num c-qty">' + (l.qty ? num(l.qty) : '—') + '</td>')
+        + (q.showQty === false ? '' : '<td class="c-unit">' + esc(l.unit || '') + '</td>')
+        + (q.showPrices === false ? '' : '<td class="num c-price">' + money(l.price) + '</td>')
+        + (q.showPrices === false ? '' : '<td class="num c-total">' + money(l.total) + '</td>')
         + '</tr>';
     }).join('');
 
-    var headCols = '<th>#</th><th>البند</th>'
-      + (q.showQty === false ? '' : '<th class="num">الكمية</th><th>الوحدة</th>')
-      + (q.showPrices === false ? '' : '<th class="num">السعر</th><th class="num">الإجمالي</th>');
+    var headCols = '<th class="c-num">#</th><th class="c-desc">البند</th>'
+      + (q.showQty === false ? '' : '<th class="num c-qty">الكمية</th><th class="c-unit">الوحدة</th>')
+      + (q.showPrices === false ? '' : '<th class="num c-price">السعر</th><th class="num c-total">الإجمالي</th>');
 
     var sumRows = '<div class="sumrow"><span>إجمالي البنود</span><b>' + money(r.subtotal) + '</b></div>';
     if (r.discount > 0) sumRows += '<div class="sumrow"><span>الخصم' + (q.discountMode === 'percent' ? ' (' + num(parseNum(q.discountValue)) + '%)' : '') + '</span><b>- ' + money(r.discount) + '</b></div>';
@@ -304,7 +332,7 @@
       + '    <div class="mark">' + logo + '</div>'
       + '    <div class="brand-txt">'
       + '      <h2 class="brand-name">' + esc(o.name || '') + '</h2>'
-      + (o.title ? '<p class="brand-sub">' + esc(o.title) + '</p>' : '')
+      + (officeSub(o.title) ? '<p class="brand-sub">' + esc(officeSub(o.title)) + '</p>' : '')
       + (officeLines ? '<p class="brand-lines">' + officeLines + '</p>' : '')
       + '    </div>'
       + '  </div>'
