@@ -119,7 +119,9 @@
   .unit-inline{display:none}
   /* ===== كلام مع المكتب ===== */
   .chat{margin-top:20px;border:1px solid var(--line);border-radius:14px;padding:14px;background:#fbfdff}
-  .chat h3{margin:0 0 8px;font-size:13.5px;color:var(--accent);font-weight:800}
+  .chat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .chat h3{margin:0;font-size:13.5px;color:var(--accent);font-weight:800}
+  .chat-refresh{border:1px solid var(--line);background:#fff;color:var(--muted);font-family:inherit;font-size:11.5px;font-weight:700;border-radius:9px;padding:4px 10px;cursor:pointer}
   .chat-list{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding:2px}
   .chat-empty{font-size:12.5px;color:var(--muted);margin:2px 0 6px}
   .msg{display:flex;flex-direction:column;max-width:86%}
@@ -369,7 +371,7 @@
       + '  <table class="items"><thead><tr>' + headCols + '</tr></thead><tbody>' + itemsHtml + '</tbody></table>'
       + '  <div class="sums">' + sumRows + '</div>'
       + '  <div class="chat" id="chatBox">'
-      + '    <h3>كلام مع المكتب</h3>'
+      + '    <div class="chat-head"><h3>كلام مع المكتب</h3><button type="button" id="chatRefresh" class="chat-refresh">تحديث</button></div>'
       + '    <div class="chat-list" id="chatList"><p class="chat-empty">لسه مفيش كلام. اكتب سؤالك أو ملاحظتك والمكتب هيشوفها على طول.</p></div>'
       + '    <div class="chat-form"><textarea id="chatText" maxlength="1000" placeholder="اكتب رسالتك للمكتب…"></textarea>'
       + '      <button type="button" id="chatSend">ابعت</button></div>'
@@ -534,6 +536,8 @@
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendChat(); }
     });
     btn.addEventListener('click', sendChat);
+    var rf = document.getElementById('chatRefresh');
+    if (rf) rf.addEventListener('click', function () { chatErr(''); loadChat(false); toast('تم التحديث'); });
     loadChat(false);
     if (chat.timer) clearInterval(chat.timer);
     chat.timer = setInterval(function () {
