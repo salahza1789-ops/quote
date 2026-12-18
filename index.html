@@ -231,6 +231,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div id="gate" hidden><div class="authcard"><div class="authbrand"><img class="blogo" src="./icon-192-mark.png" alt="بنيان" width="46" height="46"><div><strong>بنيان</strong><span>برنامج عروض أسعار التشطيبات</span></div></div><h1>دخول المكتب</h1><p class="small">ادخل بحساب مكتبك. عروضك بتتحفظ على السيرفر وتفضل معاك على أي جهاز تدخل بيه.</p><section class="panel"><div class="grid" id="gateFields"><label class="field">الإيميل<input id="authEmail" type="email" dir="ltr" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"></label><label class="field">كلمة السر<input id="authPassword" type="password" dir="ltr" autocomplete="current-password"></label><label class="field" id="authNameWrap" hidden>اسم المكتب<input id="authName" autocomplete="organization"></label></div><div class="actions"><button type="button" class="primary" id="authGo">دخول</button><button type="button" id="authMode">عندي كود مكتب</button></div><div class="grid" id="claimFields" hidden><label class="field">كود المكتب<input id="claimCode" dir="ltr" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="XXXXX-XXXXX"></label><label class="field">إيميل المكتب<input id="claimEmail" type="email" dir="ltr" inputmode="email" autocomplete="email" spellcheck="false"></label><label class="field">كلمة سر جديدة<input id="claimPassword" type="password" dir="ltr" autocomplete="new-password"></label></div><div class="actions" id="claimActions" hidden><button type="button" class="primary" id="claimGo">افتح مكتبي</button></div><p class="status" id="authStatus" role="status"></p><p class="small" id="authHint" hidden></p></section></div></div>
 <div id="codeFail" hidden><div class="authcard"><div class="authbrand"><img class="blogo" src="./icon-192-mark.png" alt="بنيان" width="46" height="46"><div><strong>بنيان</strong><span>برنامج عروض أسعار التشطيبات</span></div></div><h1>لينك المكتب</h1><section class="panel"><p class="status error" id="codeFailText" role="status"></p><p class="small" id="codeFailHint"></p><div class="actions"><button type="button" id="codeFailRetry">جرّب اللينك تاني</button><button type="button" id="codeFailAccount">دخول بحساب المكتب</button></div></section></div></div>
 <div id="app" hidden>
+ <div id="trialBar" hidden></div>
  <div class="shell">
   <aside class="sidenav">
     <div class="appbrand"><img class="hlogo" src="./logo-header.svg" alt="بنيان" width="124" height="30"></div>
@@ -255,10 +256,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div class="panes">
 
       <section class="pane" data-pane="dashboard">
-        <div class="hero">
-          <div><p class="eyebrow">لوحة التحكم</p><h2 id="dashHello">أهلاً</h2><p id="dashSub"></p></div>
-          <div class="actions"><button type="button" class="gold" data-goto="builder">عرض سعر جديد</button><button type="button" data-goto="quotes">العروض السابقة</button></div>
-        </div>
+        <section class="panel startcard" id="startCard">
+          <p class="eyebrow" id="startEyebrow">ابدأ من هنا</p>
+          <h2 id="dashHello">أهلاً</h2>
+          <p class="start-line" id="dashSub"></p>
+          <div class="start-cta">
+            <button type="button" class="gold bigbtn" data-goto="builder" id="startGo">اعمل أول عرض</button>
+            <button type="button" id="startDemo">شوف عرض تجريبي</button>
+            <button type="button" data-goto="quotes">العروض اللي عملتها</button>
+          </div>
+          <ol class="start-steps" id="startSteps">
+            <li><b>١</b><span><strong>اكتب بيانات العميل</strong><em>اسمه ورقم موبايله والمشروع</em></span></li>
+            <li><b>٢</b><span><strong>ضيف بنود الشغل</strong><em>كل بند بكميته وسعره، والمجموع بيتحسب لوحده</em></span></li>
+            <li><b>٣</b><span><strong>نزّل العرض PDF</strong><em>جاهز تبعته للعميل على واتساب</em></span></li>
+          </ol>
+        </section>
         <div class="stats" id="dashStats"></div>
         <div class="dash-grid">
           <section class="panel"><h2>آخر العروض</h2><div class="quote-list" id="dashRecent"></div><p class="empty-note" id="dashRecentEmpty" hidden>لسه مفيش عروض محفوظة. ابدأ عرض جديد وهوظهر هنا.</p></section>
@@ -2606,6 +2618,65 @@ start();
         return { count: list.length, sum: sum, month: month, clients: Object.keys(keys).length };
     }
 
+    function renewLink() {
+        var d = window.__subData || {};
+        var ph = String(d.support_phone || '').replace(/[^0-9]/g, '');
+        if (!ph) return '';
+        var msg = 'عايز أجدّد اشتراك مكتب ' + String(d.office || '') + ' على أداة عروض الأسعار.';
+        return ' <a href="https://wa.me/' + ph + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">جدّد</a>';
+    }
+    function renderTrialBar() {
+        var bar = byId('trialBar');
+        if (!bar) return;
+        var d = window.__subData || null;
+        var trial = !!(d && d.trial);
+        var state = d ? String(d.state || '') : '';
+        var paid = d ? String(d.paid_until || '').slice(0, 10) : '';
+        var n = null;
+        if (d && d.days_left !== null && d.days_left !== undefined && isFinite(Number(d.days_left))) n = Math.round(Number(d.days_left));
+        else { var p = planInfo(); n = p.days; paid = paid || (p.days === null ? '' : String((officeRow && officeRow.paid_until) || '').slice(0, 10)); }
+        var cls = '', html = '';
+        if (trial && n !== null) {
+            if (n < 0) { cls = 'bad'; html = 'التجربة خلصت — <b>الحفظ على السيرفر واقف</b>' + renewLink(); }
+            else if (n <= 3) { cls = 'warn'; html = 'فاضل <b>' + num(n) + ' يوم</b> بس في التجربة — جدّد عشان شغلك يفضل محفوظ' + renewLink(); }
+            else { html = 'فاضل <b>' + num(n) + ' يوم</b> في التجربة'; }
+        } else if (state === 'expired') {
+            cls = 'bad'; html = 'الاشتراك انتهى — <b>الحفظ على السيرفر واقف</b>' + renewLink();
+        } else if (state === 'stopped') {
+            cls = 'bad'; html = 'المكتب موقوف. كلم صاحب الأداة عشان ترجع تشتغل.';
+        } else if (paid) {
+            if (n !== null && n >= 0 && n <= 3) { cls = 'warn'; html = 'اشتراكك شغال لحد <b>' + fmtDate(paid) + '</b> — فاضل ' + num(n) + ' يوم' + renewLink(); }
+            else html = 'اشتراكك شغال لحد <b>' + fmtDate(paid) + '</b>';
+        } else {
+            html = 'اشتراكك <b>مفتوح</b>';
+        }
+        bar.className = cls;
+        bar.innerHTML = html;
+        bar.hidden = false;
+        document.body.classList.add('trial-on');
+    }
+    window.renderTrialBar = renderTrialBar;
+
+    async function openDemoPreview() {
+        var modal = byId('previewModal'), box = byId('pvPages'), info = byId('pvInfo');
+        if (!modal || !box) return;
+        modal.hidden = false;
+        box.innerHTML = '<p class="pv-note">بنجهّز العرض التجريبي…</p>';
+        if (info) info.textContent = 'عرض تجريبي للقراءة بس — مش بيتحفظ في حسابك';
+        var pdfBtn = byId('pvPdf'), pngBtn = byId('pvPng');
+        if (pdfBtn) pdfBtn.hidden = true;
+        if (pngBtn) pngBtn.hidden = true;
+        try {
+            var demo = exampleDraft();
+            var pages = await drawQuote(demo, [], quoteDateLabel(), 'pdf', brand);
+            box.innerHTML = pages.map(function (p, i) {
+                return '<img alt="صفحة ' + (i + 1) + '" src="' + p.toDataURL('image/jpeg', 0.94) + '">';
+            }).join('');
+        } catch (e) {
+            box.innerHTML = '<p class="pv-note">مش قادر أجهّز العرض التجريبي دلوقتي. جرّب تاني بعد شوية.</p>';
+        }
+    }
+
     function renderDashboard() {
         var app = byId('app');
         if (!app || app.hidden) return;
@@ -2616,9 +2687,14 @@ start();
         if (hello) hello.textContent = 'أهلاً، ' + name;
         var sub = byId('dashSub');
         if (sub) sub.textContent = d.count
-            ? 'عندك ' + num(d.count) + ' عرض محفوظ في حساب المكتب. تقدر تكمّل من حيث ما وقفت أو تبدأ عرض جديد.'
-            : 'ابدأ أول عرض سعر لمكتبك، وكل عرض بتحفظه هيظهر هنا وفي قسم العروض السابقة.';
+            ? 'عندك ' + num(d.count) + ' عرض محفوظ. كمّل من حيث ما وقفت، أو ابدأ عرض جديد.'
+            : 'معندكش عروض لسه. ابدأ أول عرض في ٣ خطوات — أو شوف عرض تجريبي الأول عشان تعرف شكل الملف النهائي.';
+        var steps = byId('startSteps'); if (steps) steps.hidden = d.count > 0;
+        var eye = byId('startEyebrow'); if (eye) eye.textContent = d.count ? 'الخطوة الجاية' : 'ابدأ من هنا';
+        var goBtn = byId('startGo'); if (goBtn) goBtn.textContent = d.count ? 'اعمل عرض جديد' : 'اعمل أول عرض';
+        renderTrialBar();
         var stats = byId('dashStats');
+        if (stats) stats.hidden = d.count === 0;
         if (stats) {
             stats.innerHTML = statCard('عدد العروض', num(d.count), 'محفوظة في حساب المكتب')
                 + statCard('إجمالي قيمة العروض', total(d.sum), 'مجموع كل العروض المحفوظة')
@@ -2845,6 +2921,8 @@ start();
 
     document.addEventListener('click', function (e) {
         if (!e.target || !e.target.closest) return;
+        if (e.target.closest('#startDemo')) { openDemoPreview(); return; }
+        if (e.target.closest('#pvClose')) { var pb = byId('pvPdf'), gb = byId('pvPng'); if (pb) pb.hidden = false; if (gb) gb.hidden = false; }
         var card = e.target.closest('[data-tpl]');
         if (card) { model.template = card.getAttribute('data-tpl'); sync(); draftEdited(); return; }
         var tg = e.target.closest('[data-toggle]');
@@ -4814,10 +4892,12 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
         inFlight = false;
         if (!res || !res.data || !res.data.ok) return;
         DATA = res.data;
+        window.__subData = DATA;
         buildPanel(DATA);
         buildBanner(DATA);
         syncNav(DATA);
         tidyAccount();
+        if (typeof window.renderTrialBar === 'function') window.renderTrialBar();
     }
 
     function watchAccount() {
@@ -5598,5 +5678,26 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
 })();
 
 </script>
+<style>/* المرحلة ١٨: شريط المدة + أول شاشة بعد الدخول */
+#trialBar{position:fixed;top:0;left:0;right:0;z-index:85;display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:7px 14px;background:linear-gradient(90deg,#0e1f36,#17395c);color:#f6ecd2;font-size:13px;font-weight:700;line-height:1.45;text-align:center;box-shadow:0 2px 10px -6px rgba(0,0,0,.6)}
+#trialBar b{color:#fff}
+#trialBar a{color:#fff;text-decoration:underline;white-space:nowrap}
+#trialBar.warn{background:linear-gradient(90deg,#8a5a12,#b97d1f)}
+#trialBar.bad{background:linear-gradient(90deg,#7a1f2b,#a8333f)}
+body.trial-on #app{padding-top:38px}
+body.trial-on .topbar{top:38px}
+@media(max-width:899px){body.trial-on .sidenav{top:38px;height:calc(100vh - 38px)}}
+.startcard{background:linear-gradient(180deg,#ffffff,#f7f9fc);border-top:3px solid #c6a03e}
+.start-line{margin:6px 0 14px;color:#3c4d63;font-size:15px;line-height:1.75}
+.start-cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bigbtn{font-size:16px;padding:14px 24px;border-radius:14px;box-shadow:0 12px 26px -14px rgba(198,160,62,.9)}
+.start-steps{list-style:none;margin:18px 0 2px;padding:0;display:grid;gap:10px}
+.start-steps li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #e4ebf3;border-radius:14px;padding:11px 13px}
+.start-steps li>b{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#0e1f36;color:#e9c96a;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+.start-steps li>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.start-steps li strong{font-size:14.5px;color:#0e1f36}
+.start-steps li em{font-style:normal;font-size:12.5px;color:#5a6b80;line-height:1.6}
+@media(max-width:899px){.bigbtn{width:100%;justify-content:center}.start-cta{display:grid;grid-template-columns:1fr 1fr;gap:8px}.start-cta .bigbtn{grid-column:1/-1}}
+</style>
 </body>
 </html>
