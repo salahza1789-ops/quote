@@ -117,6 +117,28 @@
   .sk{height:14px; border-radius:7px; background:#eef2f7; margin-bottom:10px; animation:p 1.2s infinite ease-in-out}
   @keyframes p{0%,100%{opacity:.55}50%{opacity:1}}
   .unit-inline{display:none}
+  /* ===== كلام مع المكتب ===== */
+  .chat{margin-top:20px;border:1px solid var(--line);border-radius:14px;padding:14px;background:#fbfdff}
+  .chat h3{margin:0 0 8px;font-size:13.5px;color:var(--accent);font-weight:800}
+  .chat-list{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding:2px}
+  .chat-empty{font-size:12.5px;color:var(--muted);margin:2px 0 6px}
+  .msg{display:flex;flex-direction:column;max-width:86%}
+  .msg.mine{align-self:flex-start}
+  .msg.theirs{align-self:flex-end}
+  .bubble{
+    padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.75;white-space:pre-wrap;
+    word-break:break-word;overflow-wrap:anywhere
+  }
+  .msg.mine .bubble{background:var(--accent);color:#fff;border-end-start-radius:5px}
+  .msg.theirs .bubble{background:#fff;color:var(--ink);border:1px solid var(--line);border-end-end-radius:5px}
+  .msg .when{font-size:10.5px;color:var(--muted);margin-top:3px;padding:0 4px}
+  .msg.mine .when{text-align:right}
+  .chat-form{display:flex;gap:8px;margin-top:10px;align-items:flex-end}
+  .chat-form textarea{flex:1 1 auto;min-height:52px;max-height:140px;border:1.5px solid #d5dfea;border-radius:12px;padding:9px 11px;font-family:inherit;font-size:13.5px;resize:vertical}
+  .chat-form button{flex:0 0 auto;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-family:inherit;font-weight:700;font-size:14px}
+  .chat-form button:disabled{opacity:.55}
+  .chat-note{margin:6px 0 0;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+  .chat-note .err{color:#b42318;font-weight:700}
   @media(max-width:560px){
     table.items{table-layout:fixed; font-size:12.5px}
     table.items th{font-size:11px; padding:7px 3px}
@@ -346,6 +368,13 @@
       + '  </div>'
       + '  <table class="items"><thead><tr>' + headCols + '</tr></thead><tbody>' + itemsHtml + '</tbody></table>'
       + '  <div class="sums">' + sumRows + '</div>'
+      + '  <div class="chat" id="chatBox">'
+      + '    <h3>كلام مع المكتب</h3>'
+      + '    <div class="chat-list" id="chatList"><p class="chat-empty">لسه مفيش كلام. اكتب سؤالك أو ملاحظتك والمكتب هيشوفها على طول.</p></div>'
+      + '    <div class="chat-form"><textarea id="chatText" maxlength="1000" placeholder="اكتب رسالتك للمكتب…"></textarea>'
+      + '      <button type="button" id="chatSend">ابعت</button></div>'
+      + '    <p class="chat-note"><span id="chatCount">0 / 1000</span><span id="chatErr"></span></p>'
+      + '  </div>'
       + photosHtml
       + (q.notes ? '<div class="block"><h3>ملاحظات</h3><p>' + esc(q.notes) + '</p></div>' : '')
       + (q.duration || q.payment || q.validity
@@ -378,6 +407,8 @@
     }
 
     document.getElementById('app').innerHTML = (reply ? after : '') + html + (reply ? '' : after);
+
+    initChat();
 
     if (!reply) {
       var form = document.createElement('div');
@@ -427,6 +458,88 @@
           toast('مقدرناش نبعت الرد، جرّب تاني');
         });
     }
+  }
+
+  // ================= كلام مع المكتب =================
+  var chat = { lastAt: '', timer: 0, busy: false };
+
+  function chatErr(msg) {
+    var e = document.getElementById('chatErr');
+    if (e) { e.textContent = msg || ''; e.className = msg ? 'err' : ''; }
+  }
+
+  var chatAll = [];
+
+  function paintChat(list) {
+    var box = document.getElementById('chatList');
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = '<p class="chat-empty">لسه مفيش كلام. اكتب سؤالك أو ملاحظتك والمكتب هيشوفها على طول.</p>';
+      return;
+    }
+    box.innerHTML = list.map(function (m) {
+      var mine = m.from === 'client';
+      return '<div class="msg ' + (mine ? 'mine' : 'theirs') + '">'
+        + '<div class="bubble">' + esc(m.body) + '</div>'
+        + '<span class="when">' + (mine ? 'أنت' : 'المكتب') + ' · ' + dmyTime(m.at) + '</span></div>';
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function loadChat(silent) {
+    return rpc('quote_msg_list', { p_token: token(), p_after: null })
+      .then(function (res) {
+        if (!res || !res.ok) { if (!silent) chatErr('مقدرناش نحمّل المحادثة'); return; }
+        chatAll = Array.isArray(res.messages) ? res.messages : [];
+        if (chatAll.length) chat.lastAt = chatAll[chatAll.length - 1].at;
+        paintChat(chatAll);
+      })
+      .catch(function () { if (!silent) chatErr('مقدرناش نحمّل المحادثة'); });
+  }
+
+  function sendChat() {
+    var ta = document.getElementById('chatText');
+    var btn = document.getElementById('chatSend');
+    if (!ta || chat.busy) return;
+    var body = (ta.value || '').trim();
+    if (!body) { chatErr('اكتب رسالة الأول'); ta.focus(); return; }
+    if (body.length > 1000) { chatErr('الرسالة أطول من ١٠٠٠ حرف'); return; }
+    chat.busy = true; btn.disabled = true; chatErr('');
+    rpc('quote_msg_send', { p_token: token(), p_body: body })
+      .then(function (res) {
+        chat.busy = false; btn.disabled = false;
+        if (!res || !res.ok) {
+          var e = res && res.error;
+          chatErr(e === 'long' ? 'الرسالة أطول من ١٠٠٠ حرف' : e === 'empty' ? 'اكتب رسالة الأول' : 'مقدرناش نبعت، جرّب تاني');
+          return;
+        }
+        ta.value = '';
+        var c = document.getElementById('chatCount'); if (c) c.textContent = '0 / 1000';
+        loadChat(true);
+        toast('وصلت للمكتب');
+      })
+      .catch(function () { chat.busy = false; btn.disabled = false; chatErr('مقدرناش نبعت، جرّب تاني'); });
+  }
+
+  function initChat() {
+    var ta = document.getElementById('chatText');
+    var btn = document.getElementById('chatSend');
+    if (!ta || !btn) return;
+    ta.addEventListener('input', function () {
+      var c = document.getElementById('chatCount');
+      if (c) c.textContent = (ta.value || '').length + ' / 1000';
+      chatErr('');
+    });
+    ta.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendChat(); }
+    });
+    btn.addEventListener('click', sendChat);
+    loadChat(false);
+    if (chat.timer) clearInterval(chat.timer);
+    chat.timer = setInterval(function () {
+      if (document.hidden) return;
+      loadChat(true);
+    }, 20000);
   }
 
   function boot() {

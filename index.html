@@ -5995,5 +5995,191 @@ body.trial-on .topbar{top:38px}
 })();
 </script>
 
+<style>
+/* ===== المرحلة ٢٠: محادثة العميل جوه البرنامج ===== */
+.ochat{margin-top:14px;border-top:1px solid #e3eaf2;padding-top:12px}
+.ochat h4{margin:0 0 6px;font-size:14px;color:#0e1f36}
+.ochat .oc-list{display:flex;flex-direction:column;gap:7px;max-height:300px;overflow-y:auto;padding:2px}
+.ochat .oc-empty{margin:2px 0 6px;font-size:12.5px;color:#5f7183}
+.ochat .oc-msg{display:flex;flex-direction:column;max-width:88%}
+.ochat .oc-msg.client{align-self:flex-start}
+.ochat .oc-msg.office{align-self:flex-end}
+.ochat .oc-bubble{padding:9px 12px;border-radius:13px;font-size:13px;line-height:1.75;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.ochat .oc-msg.client .oc-bubble{background:#eef2f7;color:#0e1f36;border-end-start-radius:5px}
+.ochat .oc-msg.office .oc-bubble{background:#145a4c;color:#fff;border-end-end-radius:5px}
+.ochat .oc-when{font-size:10.5px;color:#5f7183;margin-top:3px;padding:0 4px}
+.ochat .oc-msg.office .oc-when{text-align:left}
+.ochat .oc-form{display:flex;gap:8px;margin-top:9px;align-items:flex-end}
+.ochat .oc-form textarea{flex:1 1 auto;min-height:48px;max-height:120px;border:1.5px solid #d5dfea;border-radius:11px;padding:9px 11px;font-family:inherit;font-size:13.5px;resize:vertical}
+.ochat .oc-form button{flex:0 0 auto;min-height:42px;padding:0 16px;border-radius:11px;border:0;background:#145a4c;color:#fff;font-family:inherit;font-weight:700;font-size:13.5px}
+.ochat .oc-note{margin:6px 0 0;font-size:11.5px;color:#5f7183;display:flex;justify-content:space-between;gap:8px}
+.ochat .oc-note .err{color:#b42318;font-weight:700}
+.qchat-badge{display:inline-block;margin-inline-start:6px;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#fde8e8;color:#b42318;vertical-align:middle}
+</style>
+<script>
+/* ================= المرحلة ٢٠: محادثة العميل (جوه شاشة المراجعة + شارة في القائمة) ================= */
+(function () {
+  'use strict';
+  var chat = { quoteId: '', busy: false, timer: 0, seen: {}, listTimer: 0 };
+
+  function byId(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function dmyT(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '';
+    var p = function (x) { return x < 10 ? '0' + x : '' + x; };
+    var h = d.getHours(), ap = h < 12 ? 'ص' : 'م', h12 = h % 12 || 12;
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' — ' + h12 + ':' + p(d.getMinutes()) + ' ' + ap;
+  }
+  function currentQuote() {
+    try {
+      var list = (typeof savedQuotes !== 'undefined' && Array.isArray(savedQuotes)) ? savedQuotes : [];
+      if (typeof activeQuoteId !== 'undefined' && activeQuoteId) {
+        for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === activeQuoteId) return list[i];
+      }
+      return list[0] || null;
+    } catch (e) { return null; }
+  }
+  function callRpc(fn, args) {
+    return new Promise(function (resolve) {
+      try {
+        sb.rpc(fn, args).then(function (r) { resolve(r && !r.error ? r.data : null); }, function () { resolve(null); });
+      } catch (e) { resolve(null); }
+    });
+  }
+
+  function mount() {
+    var box = byId('shareBox');
+    if (!box || box.querySelector('#officeChat')) return;
+    var q = currentQuote();
+    if (!q || !q.remoteId) return;
+    chat.quoteId = q.remoteId;
+    var wrap = document.createElement('div');
+    wrap.className = 'ochat';
+    wrap.id = 'officeChat';
+    wrap.innerHTML = '<h4>كلام مع العميل</h4>'
+      + '<div class="oc-list" id="ocList"><p class="oc-empty">لسه مفيش رسايل.</p></div>'
+      + '<div class="oc-form"><textarea id="ocText" maxlength="1000" placeholder="اكتب ردك للعميل…"></textarea>'
+      + '<button type="button" id="ocSend">ابعت</button></div>'
+      + '<p class="oc-note"><span id="ocCount">0 / 1000</span><span id="ocErr"></span></p>';
+    box.appendChild(wrap);
+    byId('ocSend').addEventListener('click', send);
+    byId('ocText').addEventListener('input', function () {
+      byId('ocCount').textContent = (this.value || '').length + ' / 1000';
+      ocErr('');
+    });
+    byId('ocText').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); }
+    });
+    load();
+    if (chat.timer) clearInterval(chat.timer);
+    chat.timer = setInterval(function () { if (!document.hidden) load(); }, 20000);
+  }
+
+  function ocErr(msg) {
+    var e = byId('ocErr');
+    if (e) { e.textContent = msg || ''; e.className = msg ? 'err' : ''; }
+  }
+
+  function paint(list) {
+    var box = byId('ocList');
+    if (!box) return;
+    if (!list.length) { box.innerHTML = '<p class="oc-empty">لسه مفيش رسايل من العميل.</p>'; return; }
+    var stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 24;
+    box.innerHTML = list.map(function (m) {
+      var mine = m.from === 'office';
+      return '<div class="oc-msg ' + (mine ? 'office' : 'client') + '">'
+        + '<div class="oc-bubble">' + esc(m.body) + '</div>'
+        + '<span class="oc-when">' + (mine ? 'أنت' : 'العميل') + ' · ' + dmyT(m.at) + '</span></div>';
+    }).join('');
+    if (stick) box.scrollTop = box.scrollHeight;
+  }
+
+  function load() {
+    if (!chat.quoteId) return;
+    return callRpc('quote_msg_list_office', {
+      p_code: (typeof officeCode === 'string' ? officeCode : ''),
+      p_quote_id: chat.quoteId, p_after: null
+    }).then(function (res) {
+      if (!res || !res.ok) return;
+      paint(Array.isArray(res.messages) ? res.messages : []);
+      refreshBadges();
+    });
+  }
+
+  function send() {
+    var ta = byId('ocText'), btn = byId('ocSend');
+    if (!ta || chat.busy) return;
+    var body = (ta.value || '').trim();
+    if (!body) { ocErr('اكتب رد الأول'); ta.focus(); return; }
+    if (body.length > 1000) { ocErr('الرد أطول من ١٠٠٠ حرف'); return; }
+    chat.busy = true; btn.disabled = true; ocErr('');
+    callRpc('quote_msg_send_office', {
+      p_code: (typeof officeCode === 'string' ? officeCode : ''),
+      p_quote_id: chat.quoteId, p_body: body
+    }).then(function (res) {
+      chat.busy = false; btn.disabled = false;
+      if (!res || !res.ok) {
+        var e = res && res.error;
+        ocErr(e === 'long' ? 'الرد أطول من ١٠٠٠ حرف' : e === 'empty' ? 'اكتب رد الأول' : 'مقدرناش نبعت، جرّب تاني');
+        return;
+      }
+      ta.value = '';
+      byId('ocCount').textContent = '0 / 1000';
+      load();
+    });
+  }
+
+  // ---------- شارة الرسايل الجديدة في قائمة العروض ----------
+  function refreshBadges() {
+    try {
+      var rows = document.querySelectorAll('#quoteList .quote-row');
+      if (!rows.length) return;
+      var list = (typeof savedQuotes !== 'undefined' && Array.isArray(savedQuotes)) ? savedQuotes : [];
+      var byLocal = {}, ids = [];
+      Array.prototype.forEach.call(rows, function (row) {
+        var local = row.getAttribute('data-id');
+        for (var i = 0; i < list.length; i++) {
+          if (list[i] && list[i].id === local && list[i].remoteId) { byLocal[local] = list[i].remoteId; ids.push(list[i].remoteId); break; }
+        }
+      });
+      if (!ids.length) return;
+      var key = ids.join(',');
+      if (chat.seen[key]) return;
+      chat.seen[key] = true;
+      callRpc('quote_msg_unread', { p_code: (typeof officeCode === 'string' ? officeCode : ''), p_ids: ids }).then(function (res) {
+        if (!res || !res.ok || !Array.isArray(res.items)) return;
+        var map = {};
+        res.items.forEach(function (it) { if (it && it.quote_id) map[it.quote_id] = it.unread || 0; });
+        Array.prototype.forEach.call(document.querySelectorAll('#quoteList .quote-row'), function (row) {
+          var rid = byLocal[row.getAttribute('data-id')];
+          var n = rid ? map[rid] : 0;
+          var old = row.querySelector('.qchat-badge');
+          if (!n) { if (old) old.remove(); return; }
+          if (old) { old.textContent = n + ' رسالة'; return; }
+          var span = document.createElement('span');
+          span.className = 'qchat-badge';
+          span.textContent = n + ' رسالة';
+          (row.querySelector('.who') || row).appendChild(span);
+        });
+      });
+    } catch (e) { /* ignore */ }
+  }
+
+  var t = 0;
+  var obs = new MutationObserver(function () {
+    if (t) return;
+    t = setTimeout(function () { t = 0; mount(); refreshBadges(); }, 150);
+  });
+  function start() {
+    try { obs.observe(document.body, { childList: true, subtree: true }); } catch (e) { /* ignore */ }
+    mount();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+
 </body>
 </html>
