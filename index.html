@@ -1272,9 +1272,10 @@ async function drawQuote(d, photos, dateLabel, mode, brand) {
     closingBlock(doc, info);
     exampleNote(doc, info);
     const totalPages = doc.count;
+    // الترقيم بيعدّ صفحات الـ PDF الفيزيائية (الغلاف = ١) عشان آخر رقم يساوي الإجمالي
     doc.pages.forEach((page, i) => {
         if (i === 0) return;
-        doc.use(page, () => bodyFooter(doc, info, i, totalPages));
+        doc.use(page, () => bodyFooter(doc, info, i + 1, totalPages));
     });
     return doc.pages;
 }
