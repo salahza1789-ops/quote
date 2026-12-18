@@ -5711,5 +5711,289 @@ body.trial-on .topbar{top:38px}
 .start-steps li em{font-style:normal;font-size:12.5px;color:#5a6b80;line-height:1.6}
 @media(max-width:899px){.bigbtn{width:100%;justify-content:center}.start-cta{display:grid;grid-template-columns:1fr 1fr;gap:8px}.start-cta .bigbtn{grid-column:1/-1}}
 </style>
+<style>
+/* ===== المرحلة ١٩: لينك العميل ===== */
+.share-box{margin-top:16px;border:1px solid #e3eaf2;border-radius:14px;padding:14px;background:#fbfdff}
+.share-box h3{margin:0 0 4px;font-size:15px;color:#0e1f36}
+.share-box .sb-hint{margin:0 0 10px;font-size:12.5px;color:#5f7183;line-height:1.7}
+.share-box .sb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.share-box input.sb-url{flex:1 1 220px;min-width:0;border:1.5px solid #d5dfea;border-radius:10px;padding:10px 11px;font-size:13px;font-family:inherit;background:#fff;color:#0e1f36;direction:ltr;text-align:left}
+.share-box button{font-family:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:10px 14px;cursor:pointer;border:1.5px solid #d5dfea;background:#fff;color:#0e1f36}
+.share-box button.primary{background:#145a4c;border-color:#145a4c;color:#fff}
+.share-box button.wa{background:#25d366;border-color:#25d366;color:#062b12}
+.share-box button:disabled{opacity:.6}
+.share-box .sb-meta{margin:8px 0 0;font-size:11.5px;color:#5f7183}
+.share-box .sb-err{margin:8px 0 0;font-size:12.5px;color:#b42318}
+.share-box .sb-reply{margin:0 0 10px;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7;background:#eefaf1;border-inline-start:4px solid #1f9d55;color:#14532d}
+.share-box .sb-reply.change{background:#fff8e6;border-inline-start-color:#c6a03e;color:#5a4410}
+.share-box .sb-reply b{display:block;margin-bottom:2px}
+.share-box .sb-reply .when{display:block;font-size:11px;opacity:.8;margin-top:4px}
+.qbadge{display:inline-block;margin-inline-start:6px;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;vertical-align:middle}
+.qbadge.ok{background:#e7f7ec;color:#146c37}
+.qbadge.chg{background:#fff4d6;color:#7a5a00}
+</style>
+<script>
+/* ================= المرحلة ١٩: لينك للعميل + رد العميل ================= */
+(function () {
+  'use strict';
+  var BASE = 'https://salahza1789-ops.github.io/quote/q.html?t=';
+  var st = { quoteId: '', token: '', expires: '', reply: null, error: '', busy: '', tried: {} };
+
+  function byId(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function dmyT(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '';
+    var p = function (x) { return x < 10 ? '0' + x : '' + x; };
+    var h = d.getHours(), ap = h < 12 ? 'ص' : 'م', h12 = h % 12 || 12;
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' — ' + h12 + ':' + p(d.getMinutes()) + ' ' + ap;
+  }
+  function errText(code) {
+    if (code === 'expired') return 'اشتراك المكتب منتهي، جدّد الاشتراك الأول وبعدين اعمل اللينك.';
+    if (code === 'code') return 'مش قادرين نتأكد من المكتب دلوقتي. اعمل تحديث للصفحة وجرّب تاني.';
+    if (code === 'quote') return 'العرض لسه مش محفوظ على السيرفر. استنى لحظة وجرّب تاني.';
+    return 'حصلت مشكلة، جرّب تاني.';
+  }
+  function currentQuote() {
+    try {
+      var list = (typeof savedQuotes !== 'undefined' && Array.isArray(savedQuotes)) ? savedQuotes : [];
+      if (typeof activeQuoteId !== 'undefined' && activeQuoteId) {
+        for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === activeQuoteId) return list[i];
+      }
+      return list[0] || null;
+    } catch (e) { return null; }
+  }
+  function callRpc(fn, args) {
+    return new Promise(function (resolve) {
+      try {
+        sb.rpc(fn, args).then(function (res) {
+          if (res && res.error) { resolve(null); return; }
+          resolve(res ? res.data : null);
+        }, function () { resolve(null); });
+      } catch (e) { resolve(null); }
+    });
+  }
+
+  // ---------- بناء الصندوق جوه شاشة المراجعة ----------
+  function mount() {
+    var review = byId('stepReview');
+    if (!review) return;
+    if (review.querySelector('#shareBox')) { paint(); return; }
+    var box = document.createElement('div');
+    box.id = 'shareBox';
+    box.className = 'share-box';
+    box.innerHTML = '<h3>لينك للعميل</h3>'
+      + '<p class="sb-hint">لينك خاص بالعرض ده بس. العميل يفتحه من أي متصفح من غير حساب، ويشوف العرض ويوافق عليه أو يطلب تعديل — من غير ما يشوف تكلفتك ولا أي عرض تاني.</p>'
+      + '<div id="sbBody"></div>';
+    review.appendChild(box);
+    box.addEventListener('click', onClick);
+    paint();
+    loadStatus();
+  }
+
+  function paint() {
+    var body = byId('sbBody');
+    if (!body) return;
+    var html = '';
+    if (st.reply) {
+      var accepted = st.reply.kind === 'accepted';
+      html += '<div class="sb-reply' + (accepted ? '' : ' change') + '"><b>'
+        + (accepted ? 'العميل وافق على العرض ✓' : 'العميل طلب تعديل')
+        + '</b>' + (st.reply.note ? esc(st.reply.note) : '')
+        + '<span class="when">' + dmyT(st.reply.at) + '</span></div>';
+    }
+    if (st.busy) {
+      html += '<p class="sb-meta">' + esc(st.busy) + '</p>';
+    } else if (st.token) {
+      html += '<div class="sb-row"><input class="sb-url" id="sbUrl" readonly value="' + esc(BASE + st.token) + '">'
+        + '<button type="button" class="primary" data-sb="copy">انسخ اللينك</button>'
+        + '<button type="button" class="wa" data-sb="wa">ابعت على واتساب</button></div>'
+        + '<p class="sb-meta">اللينك شغال لحد ' + (st.expires ? dmyT(st.expires).split(' — ')[0] : '—')
+        + ' · <button type="button" data-sb="refresh" style="padding:0;border:0;background:none;color:#145a4c;font-size:11.5px;font-weight:700;cursor:pointer">تحديث حالة الرد</button>'
+        + ' · <button type="button" data-sb="revoke" style="padding:0;border:0;background:none;color:#b42318;font-size:11.5px;font-weight:700;cursor:pointer">اقفل اللينك</button></p>';
+    } else {
+      html += '<div class="sb-row"><button type="button" class="primary" data-sb="create">اعمل لينك للعميل</button></div>';
+    }
+    if (st.error) html += '<p class="sb-err">' + esc(st.error) + '</p>';
+    body.innerHTML = html;
+  }
+
+  function onClick(e) {
+    var b = e.target.closest('[data-sb]');
+    if (!b) return;
+    var act = b.getAttribute('data-sb');
+    if (act === 'create') createLink();
+    else if (act === 'copy') copyLink();
+    else if (act === 'wa') sendWhatsApp();
+    else if (act === 'revoke') revokeLink();
+    else if (act === 'refresh') loadStatus(true);
+  }
+
+  function copyLink() {
+    var url = BASE + st.token;
+    var done = function () { flash('تم نسخ اللينك'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { legacyCopy(url, done); });
+    } else legacyCopy(url, done);
+  }
+  function legacyCopy(url, done) {
+    var i = byId('sbUrl');
+    if (!i) return;
+    i.removeAttribute('readonly'); i.select(); i.setSelectionRange(0, url.length);
+    try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+    i.setAttribute('readonly', 'readonly');
+  }
+  function flash(msg) {
+    var t = byId('sbFlash');
+    if (!t) {
+      t = document.createElement('p');
+      t.id = 'sbFlash';
+      t.style.cssText = 'margin:8px 0 0;font-size:12.5px;color:#145a4c;font-weight:700';
+      var body = byId('sbBody');
+      if (body) body.appendChild(t);
+    }
+    t.textContent = msg;
+    setTimeout(function () { if (t && t.parentNode) t.parentNode.removeChild(t); }, 2400);
+  }
+  function sendWhatsApp() {
+    var q = currentQuote();
+    var who = (q && q.model && q.model.client) ? (' للأستاذ/ة ' + q.model.client) : '';
+    var text = 'عرض سعر' + who + ':\n' + BASE + st.token;
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  }
+
+  async function createLink() {
+    st.error = ''; st.busy = 'بنجهّز اللينك…'; paint();
+    var q = currentQuote();
+    if (!q || !q.remoteId) {
+      var save = byId('save');
+      if (save) save.click();
+      for (var i = 0; i < 40; i++) { await sleep(300); q = currentQuote(); if (q && q.remoteId) break; }
+    }
+    if (!q || !q.remoteId) {
+      st.busy = ''; st.error = errText('quote'); paint(); return;
+    }
+    st.quoteId = q.remoteId;
+    var res = null;
+    for (var k = 0; k < 6; k++) {
+      res = await callRpc('quote_share_create', { p_code: (typeof officeCode === 'string' ? officeCode : ''), p_quote_id: q.remoteId, p_days: 30 });
+      if (res && res.ok) break;
+      if (res && res.error && res.error !== 'quote') break;
+      await sleep(700);
+    }
+    st.busy = '';
+    if (!res || !res.ok) { st.error = errText(res && res.error); paint(); return; }
+    st.token = res.token; st.expires = res.expires_at; st.error = '';
+    paint();
+    loadStatus(true);
+  }
+
+  async function revokeLink() {
+    if (!st.quoteId && !st.token) return;
+    if (!confirm('لو قفلت اللينك، العميل مش هيقدر يفتح العرض تاني. تأكد؟')) return;
+    st.busy = 'بنقفل اللينك…'; paint();
+    var q = currentQuote();
+    var id = st.quoteId || (q && q.remoteId);
+    var res = await callRpc('quote_share_revoke', { p_code: (typeof officeCode === 'string' ? officeCode : ''), p_quote_id: id });
+    st.busy = '';
+    if (!res || !res.ok) { st.error = errText(res && res.error); paint(); return; }
+    st.token = ''; st.expires = ''; st.reply = null; st.error = '';
+    paint();
+    flash('اللينك اتقفل');
+  }
+
+  async function loadStatus(showBusy) {
+    var q = currentQuote();
+    if (!q || !q.remoteId) return;
+    st.quoteId = q.remoteId;
+    if (showBusy) { st.busy = 'بنحدّث…'; paint(); }
+    var res = await callRpc('quote_share_status', { p_code: (typeof officeCode === 'string' ? officeCode : ''), p_quote_id: q.remoteId });
+    if (showBusy) st.busy = '';
+    if (!res || !res.ok) { if (showBusy) { st.error = errText(res && res.error); paint(); } return; }
+    if (res.active && res.token) { st.token = res.token; st.expires = res.expires_at || ''; }
+    else if (!res.active) { st.token = ''; st.expires = ''; }
+    applyReply(res.reply || null);
+    paint();
+  }
+
+  // ---------- الحالة على العرض نفسه ----------
+  function applyReply(reply) {
+    st.reply = reply || null;
+    if (!reply) return;
+    var sel = byId('quoteStatus');
+    if (!sel) return;
+    var want = reply.kind === 'accepted' ? 'مقبول' : 'محتاج تعديل';
+    var has = Array.prototype.some.call(sel.options, function (o) { return o.value === want || o.textContent === want; });
+    if (!has) { var op = document.createElement('option'); op.value = want; op.textContent = want; sel.appendChild(op); }
+    if (sel.value !== want) {
+      sel.value = want;
+      try { sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) { /* ignore */ }
+    }
+  }
+
+  // ---------- شارة في قائمة العروض ----------
+  function decorateList() {
+    try {
+      var rows = document.querySelectorAll('#quoteList .quote-row');
+      if (!rows.length) return;
+      var list = (typeof savedQuotes !== 'undefined' && Array.isArray(savedQuotes)) ? savedQuotes : [];
+      var byLocal = {};
+      var ids = [];
+      Array.prototype.forEach.call(rows, function (row) {
+        var local = row.getAttribute('data-id');
+        for (var i = 0; i < list.length; i++) {
+          if (list[i] && list[i].id === local && list[i].remoteId) {
+            byLocal[local] = list[i].remoteId;
+            ids.push(list[i].remoteId);
+            break;
+          }
+        }
+      });
+      if (!ids.length) return;
+      var key = ids.join(',');
+      if (st.tried[key]) return;
+      st.tried[key] = true;
+      callRpc('quote_share_status_many', { p_code: (typeof officeCode === 'string' ? officeCode : ''), p_ids: ids }).then(function (res) {
+        if (!res || !res.ok || !Array.isArray(res.items)) return;
+        var map = {};
+        res.items.forEach(function (it) { if (it && it.quote_id) map[it.quote_id] = it; });
+        Array.prototype.forEach.call(document.querySelectorAll('#quoteList .quote-row'), function (row) {
+          var rid = byLocal[row.getAttribute('data-id')];
+          var it = rid && map[rid];
+          if (!it || !it.reply) return;
+          if (row.querySelector('.qbadge')) return;
+          var span = document.createElement('span');
+          span.className = 'qbadge ' + (it.reply.kind === 'accepted' ? 'ok' : 'chg');
+          span.textContent = it.reply.kind === 'accepted' ? 'وافق' : 'عايز تعديل';
+          var host = row.querySelector('.who') || row;
+          host.appendChild(span);
+        });
+      });
+    } catch (e) { /* ignore */ }
+  }
+
+  // ---------- تشغيل ----------
+  var pending = 0;
+  var obs = new MutationObserver(function () {
+    if (pending) return;
+    pending = setTimeout(function () {
+      pending = 0;
+      mount();
+      decorateList();
+    }, 120);
+  });
+  function start() {
+    try { obs.observe(document.body, { childList: true, subtree: true }); } catch (e) { /* ignore */ }
+    mount();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+
+  window.__shareBox = { mount: mount, state: st };
+})();
+</script>
+
 </body>
 </html>
