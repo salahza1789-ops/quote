@@ -2677,6 +2677,7 @@ start();
         }
     }
 
+    window.openDemoPreview = openDemoPreview;
     function renderDashboard() {
         var app = byId('app');
         if (!app || app.hidden) return;
@@ -2923,8 +2924,8 @@ start();
 
     document.addEventListener('click', function (e) {
         if (!e.target || !e.target.closest) return;
-        if (e.target.closest('#startDemo')) { openDemoPreview(); return; }
-        if (e.target.closest('#pvClose')) { var pb = byId('pvPdf'), gb = byId('pvPng'); if (pb) pb.hidden = false; if (gb) gb.hidden = false; }
+        if (e.target.closest('#startDemo')) { if (typeof window.openDemoPreview === 'function') window.openDemoPreview(); return; }
+        if (e.target.closest('#pvClose')) { var pb = document.getElementById('pvPdf'), gb = document.getElementById('pvPng'); if (pb) pb.hidden = false; if (gb) gb.hidden = false; }
         var card = e.target.closest('[data-tpl]');
         if (card) { model.template = card.getAttribute('data-tpl'); sync(); draftEdited(); return; }
         var tg = e.target.closest('[data-toggle]');
