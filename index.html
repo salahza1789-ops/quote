@@ -2713,6 +2713,8 @@ start();
             }).join('');
             var empty = byId('dashRecentEmpty');
             if (empty) empty.hidden = top.length > 0;
+            var recentPanel = recent.closest ? recent.closest('section') : null;
+            if (recentPanel) recentPanel.hidden = top.length === 0;
         }
         var plan = planInfo();
         var planNote = byId('navPlan');
@@ -5686,7 +5688,8 @@ setTimeout(() => { renderTakeoffTable(); fillLibPick(); }, 1200);
 #trialBar.bad{background:linear-gradient(90deg,#7a1f2b,#a8333f)}
 body.trial-on #app{padding-top:38px}
 body.trial-on .topbar{top:38px}
-@media(max-width:899px){body.trial-on .sidenav{top:38px;height:calc(100vh - 38px)}}
+@media(min-width:900px){body.trial-on .sidenav{height:calc(100vh - 38px)}}
+@media(max-width:899px){body.trial-on .sidenav{top:38px}}
 .startcard{background:linear-gradient(180deg,#ffffff,#f7f9fc);border-top:3px solid #c6a03e}
 .start-line{margin:6px 0 14px;color:#3c4d63;font-size:15px;line-height:1.75}
 .start-cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
